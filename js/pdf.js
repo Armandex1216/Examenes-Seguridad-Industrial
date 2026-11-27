@@ -99,11 +99,10 @@ function dibujarExamen(doc, d, logo) {
   const decl = doc.splitTextToSize(latin(`Declaro que rendí personalmente esta evaluación de Inducción Específica, sin ayuda de terceros ni material de consulta, en un tiempo máximo de 50 minutos, y que los datos consignados son correctos. Nota mínima aprobatoria: 15 de 20. Evaluación registrada electrónicamente con fecha y hora del servidor (inicio ${fHora(d.inicio)}, fin ${fHora(d.fin)}). Salidas de la página registradas: ${d.salidas || 0}. Envío: ${d.motivo === "tiempo" ? "por término del tiempo" : d.motivo === "salidas" ? "automático por salidas de la página" : "manual"}.`), 174);
   doc.text(decl, X1, z); z += decl.length * 3.2 + 6;
   if (d.firma) { try { doc.addImage(d.firma, d.firma.startsWith("data:image/jpeg") ? "JPEG" : "PNG", X1 + 8, z, 56, 19); } catch (e) {} }
-  doc.setDrawColor(40); doc.setLineWidth(0.3); doc.line(X1, z + 21, X1 + 72, z + 21); doc.line(X1 + 86, z + 21, X1 + 148, z + 21);
-  doc.setFontSize(7.4); doc.setFont("helvetica", "bold"); doc.text("Firma del evaluado", X1 + 36, z + 24.5, { align: "center" }); doc.text("Firma y sello del evaluador", X1 + 117, z + 24.5, { align: "center" });
+  doc.setDrawColor(40); doc.setLineWidth(0.3); doc.line(X1, z + 21, X1 + 72, z + 21);
+  doc.setFontSize(7.4); doc.setFont("helvetica", "bold"); doc.text("Firma del evaluado", X1 + 36, z + 24.5, { align: "center" });
   doc.setFont("helvetica", "normal"); doc.setFontSize(6.8);
   doc.text(latin(d.nombres), X1 + 36, z + 28, { align: "center" }); doc.text(d.firmado ? `Firmado: ${fCorta(d.firmado)} ${fHora(d.firmado)}` : "Pendiente de firma", X1 + 36, z + 31.2, { align: "center" });
-  doc.text("Seguridad Industrial", X1 + 117, z + 28, { align: "center" });
   if (d.codigo) { try { doc.addImage(qrPNG(baseURL() + "?c=" + d.codigo, 240), "PNG", X1 + 152, z - 2, 22, 22); } catch (e) {} doc.setFontSize(6.4); doc.text("Verificar: " + d.codigo, X1 + 163, z + 23.5, { align: "center" }); }
   // ----- pie de página -----
   const n = doc.getNumberOfPages();
