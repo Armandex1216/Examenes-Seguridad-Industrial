@@ -260,12 +260,12 @@ window.BANCO_V1 = {
 {
 "id": "C01",
 "c": "C",
-"t": "En trabajos en caliente, la zona de trabajo debe estar libre de material combustible o inflamable (o protegida con biombos/mantas ignífugas) en un radio mínimo de:",
+"t": "Va a soldar y cerca hay trapos con aceite, pintura y madera. ¿Qué debe hacer antes de empezar?",
 "o": [
-"5 m",
-"10 m",
-"15 m",
-"25 m"
+"Soldar rápido para que no llegue a prenderse",
+"Retirar ese material o cubrirlo con biombos o mantas ignífugas",
+"Mojar el piso con agua y empezar",
+"Avisar a los compañeros y comenzar con cuidado"
 ],
 "m": 0
 },
@@ -284,240 +284,240 @@ window.BANCO_V1 = {
 {
 "id": "C03",
 "c": "C",
-"t": "Fuera de los talleres acondicionados, ¿con cuántas personas como mínimo se realiza un trabajo en caliente?",
+"t": "En un trabajo en caliente, ¿cuál es la función del vigía (observador de fuego)?",
 "o": [
-"Una, si tiene experiencia y PETAR",
-"Dos: el ejecutante y el ayudante que cumple la función de vigía de fuego",
-"Dos: el soldador y el supervisor de seguridad",
-"Tres: soldador, vigía y rigger"
+"Soldar cuando el soldador se cansa",
+"Observar el área para detectar y apagar a tiempo cualquier inicio de fuego",
+"Traer materiales del almacén",
+"Firmar el PETAR en lugar del soldador"
 ],
 "m": 0
 },
 {
 "id": "C04",
 "c": "C",
-"t": "Los cilindros de oxígeno deben almacenarse separados de los cilindros con combustibles a una distancia mínima de:",
+"t": "Según el estándar, un trabajo en caliente fuera del taller NO debe iniciar si:",
 "o": [
-"2 m",
-"3 m o con una barrera de 1 m de alto",
-"6.1 m o con una barrera no combustible de al menos 1.5 m de alto",
-"10 m sin excepción"
+"Es de noche",
+"No se encuentra el ayudante que cumple la función de vigía",
+"El supervisor de seguridad no está presente todo el tiempo",
+"El soldador tiene menos de un año en la empresa"
 ],
 "m": 0
 },
 {
 "id": "C05",
 "c": "C",
-"t": "Los cilindros y recipientes sometidos a presión deben tener vigente la prueba hidrostática, que se realiza cada:",
+"t": "Según el estándar, se considera trabajo en altura cuando se trabaja a más de:",
 "o": [
-"1 año",
-"3 años",
-"5 años",
-"10 años"
+"0.50 m",
+"1.80 m",
+"3.00 m",
+"5.00 m"
 ],
 "m": 0
 },
 {
 "id": "C06",
 "c": "C",
-"t": "Para trabajos en altura, los puntos de anclaje deben ubicarse:",
+"t": "¿Dónde se debe enganchar la línea de vida del arnés?",
 "o": [
-"A la altura de la cintura del trabajador",
-"Por encima del trabajador (más de 1.60 m)",
-"A nivel de los pies para mayor comodidad",
-"En cualquier tubería cercana"
+"A la baranda de una escalera portátil",
+"A un punto de anclaje resistente ubicado por encima del trabajador",
+"A una tubería o cable eléctrico cercano",
+"A la altura de los pies para mayor comodidad"
 ],
 "m": 0
 },
 {
 "id": "C07",
 "c": "C",
-"t": "Si la distancia de caída libre está entre 1.8 m y 4.5 m, el estándar indica usar:",
+"t": "Un arnés detuvo la caída de un trabajador y aparentemente quedó bien. ¿Qué se hace con él?",
 "o": [
-"Línea de vida con absorbedor de impacto",
-"Línea de vida autorretráctil",
-"Cinturón de seguridad",
-"Cuerda sintética amarrada a la estructura"
+"Se sigue usando si no se ve roto",
+"Se lava y se vuelve a usar",
+"Se da de baja y ya no se usa",
+"Se usa solo para trabajos cortos"
 ],
 "m": 0
 },
 {
 "id": "C08",
 "c": "C",
-"t": "Sobre trabajos en altura, marque las afirmaciones CORRECTAS. (Marque todas las correctas)",
+"t": "Un trabajador que usa arnés para trabajar en altura:",
 "o": [
-"Una persona que usa arnés nunca debe trabajar sola",
-"Todo equipo que haya soportado una caída debe darse de baja",
-"Está prohibido el uso de correas o cinturones de seguridad",
-"Las líneas de vida pueden usarse para izar herramientas livianas"
+"Puede trabajar solo si tiene experiencia",
+"Nunca debe trabajar solo",
+"Puede trabajar solo si la tarea dura menos de 10 minutos",
+"Puede trabajar solo si lleva radio"
 ],
-"m": 1
+"m": 0
 },
 {
 "id": "C09",
 "c": "C",
-"t": "Según el estándar de la unidad, la concentración de oxígeno aceptable para trabajar en un espacio confinado es:",
+"t": "Antes de ingresar a un espacio confinado (tanque, chimenea, buzón), ¿qué se debe hacer?",
 "o": [
-"16 % – 19.5 %",
-"19.5 % – 21.5 %",
-"21.5 % – 25 %",
-"Cualquier valor si se usa respirador de media cara"
+"Ingresar rápido y salir rápido",
+"Oler el ambiente para ver si hay gas",
+"Medir los gases y contar con PETAR y un vigía en el exterior",
+"Encender un fósforo para ver si hay oxígeno"
 ],
 "m": 0
 },
 {
 "id": "C10",
 "c": "C",
-"t": "En un espacio confinado, el vigía:",
+"t": "Un compañero se desmaya dentro de un espacio confinado. ¿Qué hace el vigía?",
 "o": [
-"Ingresa a ayudar si el trabajador se desmaya",
-"Puede ausentarse si mantiene comunicación por radio",
-"No ingresa bajo ninguna circunstancia, salvo que sea reemplazado por otro trabajador autorizado por los firmantes del permiso",
-"Ingresa cada 20 minutos para medir gases"
+"Ingresa de inmediato sin protección para sacarlo",
+"Da la alarma y activa el rescate, sin ingresar",
+"Espera a que despierte",
+"Cierra la entrada para que no salga gas"
 ],
 "m": 0
 },
 {
 "id": "C11",
 "c": "C",
-"t": "Según el estándar, ¿cuáles se consideran espacios confinados en nuestras operaciones? (Marque todas las correctas)",
+"t": "En un espacio confinado con POCO OXÍGENO, ¿sirve un respirador de media cara con filtros?",
 "o": [
-"Chimeneas, piques, Galloway y Alimak",
-"Interior de molinos de bolas / SAG durante mantenimiento",
-"Interior de tanques cisterna de combustible o agua (mantenimiento o inspección)",
-"Una excavación de 3 m de profundidad"
+"Sí, si el respirador es nuevo",
+"Sí, cambiando los filtros cada hora",
+"No, está prohibido porque los filtros no dan oxígeno",
+"Sí, si se respira despacio"
 ],
-"m": 1
+"m": 0
 },
 {
 "id": "C12",
 "c": "C",
-"t": "¿Cuál es el ÚLTIMO de los 5 pasos básicos de bloqueo y etiquetado?",
+"t": "¿Para qué sirve colocar un candado y una tarjeta de bloqueo en un equipo?",
 "o": [
-"Bloquear y señalizar",
-"Disipar las energías residuales",
-"Verificar el no funcionamiento",
-"Informar al personal de las áreas involucradas"
+"Para que nadie lo encienda mientras se le hace mantenimiento",
+"Para evitar que lo roben",
+"Para marcar que el equipo es nuevo",
+"Para registrar la asistencia del personal"
 ],
 "m": 0
 },
 {
 "id": "C13",
 "c": "C",
-"t": "En el relevo entre turnos de un trabajo con bloqueo, ¿cómo se procede?",
+"t": "Después de bloquear un equipo y liberar sus energías, ¿qué se hace antes de empezar a trabajar?",
 "o": [
-"El trabajador saliente deja su candado personal y se lleva la llave",
-"Se retiran todos los candados y el turno entrante coloca los suyos",
-"Se usa un candado de transferencia: la llave pasa por el supervisor al responsable entrante",
-"Se deja solo una tarjeta fuera de servicio sin candado"
+"Se retira la tarjeta para que no estorbe",
+"Se verifica que el equipo no funcione (no arranque)",
+"Se pide al operador que lo encienda un momento",
+"Se empieza de inmediato"
 ],
 "m": 0
 },
 {
 "id": "C14",
 "c": "C",
-"t": "Si un candado de bloqueo no fue retirado y su dueño ya no está en la unidad, ¿qué se hace?",
+"t": "Un equipo tiene colocada una tarjeta de «FUERA DE SERVICIO». Esto significa que:",
 "o": [
-"Cualquier compañero lo corta con autorización verbal",
-"Se convoca al supervisor del área, al supervisor ejecutante y al supervisor de seguridad para verificar y recién cortar el candado",
-"El operador del equipo lo retira para continuar",
-"Se espera indefinidamente a que regrese el dueño"
+"Puede usarse con cuidado",
+"No es seguro operarlo o está en mantenimiento, y no debe usarse",
+"Solo puede usarlo el supervisor",
+"Debe usarse solo en el turno noche"
 ],
 "m": 0
 },
 {
 "id": "C15",
 "c": "C",
-"t": "Los trabajos de izaje con grúa deben suspenderse cuando la velocidad del viento supera:",
+"t": "Durante un izaje con grúa, ¿dónde NUNCA debe ubicarse una persona?",
 "o": [
-"20 km/h",
-"46 km/h (13 m/s)",
-"60 km/h",
-"80 km/h"
+"Fuera del área delimitada",
+"Detrás de la barrera de seguridad",
+"Debajo de la carga suspendida",
+"Junto al rigger, a distancia segura"
 ],
 "m": 0
 },
 {
 "id": "C16",
 "c": "C",
-"t": "Cuando se combinan elementos de izaje (por ejemplo eslingas y estrobos), la capacidad segura de carga es la del:",
+"t": "Durante un izaje, ¿quién da las señales al operador de la grúa?",
 "o": [
-"Elemento más resistente",
-"Promedio de todos los elementos",
-"Elemento más débil",
-"Gancho de la grúa"
+"Cualquier trabajador que esté cerca",
+"Solo el rigger o señalero designado",
+"El supervisor desde la oficina",
+"El conductor de la camioneta de apoyo"
 ],
 "m": 0
 },
 {
 "id": "C17",
 "c": "C",
-"t": "Durante un izaje, una duda en la interpretación de la señal del rigger debe tomarse como:",
+"t": "Si durante un izaje empieza a soplar viento muy fuerte, ¿qué se debe hacer?",
 "o": [
-"Señal de continuar despacio",
-"Señal de parada",
-"Señal de subir la carga",
-"Una consulta por radio sin detener la maniobra"
+"Terminar el izaje lo más rápido posible",
+"Suspender la maniobra",
+"Subir más la carga para que no golpee",
+"Continuar si la carga es liviana"
 ],
 "m": 0
 },
 {
 "id": "C18",
 "c": "C",
-"t": "Una plataforma de andamio que cumple el estándar debe tener:",
+"t": "¿Qué peldaños de una escalera portátil NUNCA se usan para pararse?",
 "o": [
-"Ancho mínimo de 0.40 m y baranda de 0.90 m",
-"Ancho mínimo de 0.60 m, baranda de 1.10 m, barra intermedia a 0.55 m y rodapié de 0.15 m",
-"Baranda de 1.10 m sin rodapié",
-"Ancho mínimo de 0.60 m y baranda solo en el lado expuesto"
+"El primero y el segundo",
+"Los del medio",
+"El penúltimo y el último",
+"Ninguno, se pueden usar todos"
 ],
 "m": 0
 },
 {
 "id": "C19",
 "c": "C",
-"t": "¿Qué indican los dos últimos peldaños pintados de color rojo en una escalera?",
+"t": "Si un andamio se va a armar sobre tierra o fango, ¿qué se debe hacer?",
 "o": [
-"Que la escalera está recién inspeccionada",
-"Que está prohibido pisarlos o posicionarse en ellos",
-"Que la escalera es solo para uso eléctrico",
-"Que ahí se debe anclar el arnés"
+"Armarlo directamente, la tierra lo sostiene",
+"Colocar tacos de madera firme debajo de cada pie para que no se hunda",
+"Apoyarlo sobre ladrillos sueltos",
+"Armarlo solo hasta la mitad de su altura"
 ],
 "m": 0
 },
 {
 "id": "C20",
 "c": "C",
-"t": "Para realizar trabajos a menos de 2 m de cables eléctricos energizados se debe:",
+"t": "¿Quién puede realizar trabajos en las instalaciones eléctricas de la unidad?",
 "o": [
-"Usar solo guantes de cuero",
-"Aplicar el procedimiento de bloqueo",
-"Trabajar más rápido",
-"Avisar por radio y continuar"
+"Cualquier trabajador con guantes",
+"El operador del equipo",
+"Solo un electricista capacitado y autorizado",
+"Cualquiera, si el voltaje es bajo"
 ],
 "m": 0
 },
 {
 "id": "C21",
 "c": "C",
-"t": "Si se activa un disyuntor termomagnético o un interruptor diferencial, el trabajador debe:",
+"t": "Se «bajó» (se disparó) un interruptor diferencial del tablero. ¿Qué debe hacer?",
 "o": [
-"Rearmarlo de inmediato para continuar",
-"No manipular interruptores ni llaves hasta la llegada del electricista",
-"Desconectar todos los equipos y volver a conectarlos",
-"Puentear el interruptor si se vuelve a disparar"
+"Subirlo de nuevo varias veces hasta que quede",
+"Puentear el interruptor",
+"No manipular el tablero y esperar al electricista",
+"Cambiar el cable usted mismo"
 ],
 "m": 0
 },
 {
 "id": "C22",
 "c": "C",
-"t": "El almacenamiento de líquidos peligrosos debe tener un sistema de doble contención capaz de contener:",
+"t": "Encuentra un envase con un líquido que NO tiene etiqueta. ¿Qué debe hacer?",
 "o": [
-"El 50 % del recipiente más grande",
-"El 100 % de todos los recipientes juntos",
-"El 110 % del recipiente de mayor volumen",
-"Solo lo que entre en la bandeja"
+"Olerlo para saber qué es",
+"Usarlo si parece agua",
+"No usarlo ni manipularlo y reportarlo",
+"Vaciarlo en el desagüe"
 ],
 "m": 0
 },
