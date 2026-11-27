@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Panel de Evaluaciones SSOMA · Administración</title>
+<title>Panel de Evaluaciones · Inducción Específica</title>
 <link rel="icon" href="assets/img/favicon.svg">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/admin.css">
@@ -13,82 +13,59 @@
 
 <section id="login" class="hide">
   <header class="hero"><div class="top"><img class="logo" src="assets/img/logo-hochschild-blanco.png" alt=""><span class="chip">Administración</span></div>
-    <h1>Panel de <span>evaluaciones</span></h1><p>Cuenta de Seguridad Industrial · Gestión de evaluaciones de ingreso</p></header>
-  <div class="wrap lift" style="max-width:440px"><div class="card">
+    <h1>Panel de <span>evaluaciones</span></h1><p>Cuenta de Seguridad Industrial · Inducción Específica</p></header>
+  <div class="wrap lift" style="max-width:440px"><form class="card" id="fLogin">
     <label class="lbl" for="mail">Correo</label>
     <input id="mail" type="email" class="inp" placeholder="cuenta@gmail.com" autocomplete="username">
     <label class="lbl" for="pin" style="margin-top:12px">Contraseña</label>
     <input id="pin" type="password" class="inp" placeholder="••••••••" autocomplete="current-password">
     <button class="btn btn-gold btn-block" id="bLogin" style="margin-top:12px">Ingresar</button>
-  </div></div>
+  </form></div>
 </section>
 
 <div id="app" class="hide">
   <aside class="side">
-    <div class="brand"><img src="assets/img/logo-hochschild-blanco.png" alt=""><span>Evaluaciones<br><b>SSOMA</b></span></div>
+    <div class="brand"><img src="assets/img/logo-hochschild-blanco.png" alt=""><span>Inducción<br><b>Específica</b></span></div>
     <nav>
-      <button data-t="jornadas" class="on">📋 <span>Evaluaciones</span></button>
-      <button data-t="nueva">📅 <span>Programar evaluación</span></button>
-      <button data-t="pets">📚 <span>Catálogo PETS</span></button>
-      <button data-t="propios">⬆ <span>PETS propios</span></button>
+      <button data-t="examenes" class="on">📅 <span>Exámenes por día</span></button>
+      <button data-t="buscar">🔎 <span>Buscar evaluados</span></button>
+      <button data-t="banco">📚 <span>Banco de preguntas</span></button>
       <button data-t="ajustes">⚙ <span>Ajustes</span></button>
     </nav>
     <button class="out" id="bSalir">Cerrar sesión</button>
   </aside>
   <main class="main">
 
-    <!-- JORNADAS -->
-    <div class="tab" id="t-jornadas">
-      <div class="head"><div><h2>Evaluaciones programadas</h2><p class="muted">Cada evaluación se programa para un día. Ese día, al escanear el QR, el trabajador entra con su DNI al examen que le corresponde.</p></div>
-        <div class="row"><button class="btn btn-line" id="bQRGen">▣ QR general</button><button class="btn btn-gold" data-go="nueva">📅 Programar evaluación</button></div></div>
+    <div class="tab" id="t-examenes">
+      <div class="head"><div><h2>Exámenes por día</h2><p class="muted">Genere el examen del día: se crea su código QR y las 10 versiones (A–J) de 20 preguntas. Solo funciona en la fecha programada.</p></div>
+        <div class="row wrapr"><input type="date" id="nFecha" class="inp" style="width:auto;padding:10px"><button class="btn btn-gold" id="bGenerar">＋ Generar examen</button></div></div>
       <div id="kpis" class="kpis"></div>
-      <div id="listaJ" class="jgrid"></div>
+      <div id="listaE" class="jgrid"></div>
     </div>
 
-    <!-- DETALLE -->
     <div class="tab hide" id="t-detalle">
-      <div class="head"><div><button class="btn btn-line small" data-go="jornadas">← Evaluaciones</button>
+      <div class="head"><div><button class="btn btn-line small" data-go="examenes">← Exámenes</button>
         <h2 id="dTit" style="margin-top:8px">—</h2><p class="muted" id="dSub"></p></div>
-        <div class="row wrapr"><button class="btn btn-dark" id="bQR">▣ Mostrar QR</button><button class="btn btn-line" id="bExport">⬇ Excel de resultados</button><button class="btn btn-line" id="bPrintAll">🖨 Constancias</button><button class="btn btn-line" id="bAgregar">➕ Agregar</button><button class="btn btn-line" id="bEstado">Cerrar</button><button class="btn btn-red" id="bBorrarJ">Eliminar</button></div></div>
+        <div class="row wrapr"><button class="btn btn-dark" id="bQR">▣ Mostrar QR</button><button class="btn btn-line" id="bTodos">⬇ PDF de todos</button><button class="btn btn-line" id="bExcel">⬇ Excel</button><button class="btn btn-line" id="bVers">Ver versiones A–J</button><button class="btn btn-line" id="bEstado">Cerrar</button><button class="btn btn-red" id="bBorrarE">Eliminar</button></div></div>
+      <div class="dqr card" id="dQR"></div>
       <div id="dKpis" class="kpis"></div>
-      <div class="card" style="padding:0;overflow:auto"><table class="tbl" id="tblP"></table></div>
+      <div class="card" style="padding:12px"><input id="fq" class="inp" placeholder="🔎 Filtrar por nombre, DNI o empresa…"></div>
+      <div class="card" style="padding:0;overflow:auto"><table class="tbl" id="tblR"></table></div>
       <label class="chk small"><input type="checkbox" id="autoRef" checked> Actualizar automáticamente cada 20 s (solo mientras esta pantalla está abierta)</label>
     </div>
 
-    <!-- NUEVA -->
-    <div class="tab hide" id="t-nueva">
-      <div class="head"><div><h2>Programar evaluación</h2><p class="muted">1) Elige el día · 2) Sube el Excel que te envía Gestión Humana · 3) Confirma. Ese día cada trabajador entra solo con su DNI y su examen se arma según su código PETS.</p></div>
-        <a class="btn btn-line" href="plantilla/Plantilla_Evaluacion_Ingreso.xlsx" download>⬇ Descargar plantilla Excel</a></div>
-      <div class="card">
-        <div class="g3">
-          <div><label class="lbl">Día de la evaluación</label><input type="date" id="nFecha" class="inp"></div>
-          <div class="span2"><label class="lbl">Título</label><input id="nTit" class="inp" value="Evaluación de ingreso"></div>
-        </div>
-        <div class="drop" id="drop"><input type="file" id="fx" accept=".xlsx,.xls,.csv"><div><div style="font-size:34px">📥</div><b>Arrastra aquí la plantilla Excel</b><br><span class="muted small">o haz clic para elegir el archivo (.xlsx)</span></div></div>
-      </div>
-      <div id="prev" class="hide">
-        <div class="card"><div class="row"><h3 class="grow" id="prevTit">Vista previa</h3><button class="btn btn-gold" id="bCrear">✓ Programar evaluación</button></div>
-          <div id="prevRes" class="small" style="margin:8px 0"></div>
-          <div style="overflow:auto;max-height:60vh"><table class="tbl" id="tblPrev"></table></div></div>
-      </div>
+    <div class="tab hide" id="t-buscar">
+      <div class="head"><div><h2>Buscar evaluados</h2><p class="muted">Busque en todos los exámenes guardados por nombre, DNI o empresa y descargue su examen en PDF.</p></div></div>
+      <div class="card" style="padding:12px"><input id="gq" class="inp" placeholder="Escriba al menos 3 letras del nombre, el DNI o la empresa…"></div>
+      <div class="card" style="padding:0;overflow:auto"><table class="tbl" id="tblG"></table></div>
     </div>
 
-    <!-- CATÁLOGO -->
-    <div class="tab hide" id="t-pets">
-      <div class="head"><div><h2>Catálogo de PETS</h2><p class="muted" id="petsCount"></p></div></div>
-      <div class="card"><div class="g3"><div class="span2"><input id="pq" class="inp" placeholder="Buscar por código o tarea (ej. PETS-MSU-012, soldadura, scoop)…"></div>
-        <select id="pa" class="inp"><option value="">Todas las áreas</option></select></div></div>
-      <div class="card" style="padding:0;overflow:auto;max-height:68vh"><table class="tbl" id="tblPets"></table></div>
+    <div class="tab hide" id="t-banco">
+      <div class="head"><div><h2>Banco de preguntas</h2><p class="muted" id="bInfo"></p></div></div>
+      <div class="card" style="padding:12px"><div class="g3"><div class="span2"><input id="bq" class="inp" placeholder="Buscar pregunta…"></div><select id="bc" class="inp"><option value="">Todos los temas</option></select></div></div>
+      <div id="listaB"></div>
     </div>
 
-    <!-- PROPIOS -->
-    <div class="tab hide" id="t-propios">
-      <div class="head"><div><h2>PETS propios de la unidad</h2><p class="muted">Sube el PETS de la unidad con su código real. El sistema detecta sus riesgos y usa también tus preguntas propias.</p></div>
-        <button class="btn btn-gold" id="bNuevoP">➕ Subir / crear PETS</button></div>
-      <div id="listaP" class="jgrid"></div>
-    </div>
-
-    <!-- AJUSTES -->
     <div class="tab hide" id="t-ajustes">
       <div class="head"><div><h2>Ajustes</h2></div></div>
       <div class="card" style="max-width:560px"><label class="lbl">Cuenta de Seguridad Industrial</label>
@@ -99,24 +76,21 @@
         <button class="btn btn-dark" id="bCuenta" style="margin-top:10px">Guardar cambios de cuenta</button></div>
       <div class="card" style="max-width:720px"><label class="lbl">Configuración del examen</label>
         <ul class="small" style="margin:0;padding-left:18px;line-height:1.8">
-          <li>40 preguntas: 15 PETS · 10 normas/reglas de oro/tolerancia cero · 10 emergencias/reporte/documentación · 5 IPERC/derecho a negarse.</li>
-          <li>Duración: 50 minutos desde «Iniciar». Aprobación: 75 % (30/40). Nota vigesimal = correctas × 20 / 40.</li>
-          <li>Cada trabajador recibe un examen distinto (preguntas y orden de alternativas aleatorios, fijos para su intento).</li>
-          <li>3 salidas de la página (cambiar de app/pestaña) envían el examen automáticamente.</li>
-          <li>Banco: <span id="bancoInfo"></span></li>
+          <li>20 preguntas para marcar, de un banco de 100 sobre la Inducción Específica. Aprueba con 15 de 20. Duración: 50 minutos.</li>
+          <li>Cada día tiene 10 versiones (A–J) distintas; a cada trabajador le toca una al azar, con preguntas y alternativas en distinto orden.</li>
+          <li>Por examen: 2 conceptos/IPERC · 2 documentos · 3 alto riesgo · 2 colores · 1 extintores · 1 EPP · 2 reglas de oro · 2 tolerancia cero · 2 emergencias · 1 negativa/obligaciones · 2 cultura/ADN/reglas internas.</li>
+          <li>La clave de respuestas está solo en el servidor: el examen se califica allí, no en el celular.</li>
+          <li>No se guardan archivos PDF: cada examen ocupa pocos KB (datos + firma) y su PDF se genera al descargarlo, idéntico cada vez.</li>
         </ul></div>
     </div>
   </main>
 </div>
 
 <script src="lib/qrcode.js"></script>
-<script src="js/banco.js"></script>
-<script src="js/unidad.js"></script>
-<script src="js/pets_ext.js"></script>
-<script src="js/pets.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="js/banco_v1.js"></script>
 <script src="js/core.js"></script>
-<script src="js/constancia.js"></script>
-<script src="js/fichas.js"></script>
+<script src="js/pdf.js"></script>
 <script src="js/admin.js"></script>
 </body>
 </html>

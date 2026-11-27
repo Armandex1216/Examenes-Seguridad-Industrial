@@ -5,59 +5,43 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1a1917">
 <meta name="robots" content="noindex">
-<title>Evaluación de Ingreso SSOMA · Pallancata – Selene</title>
+<title>Evaluación de Inducción Específica · Pallancata – Selene</title>
 <link rel="icon" href="assets/img/favicon.svg">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 
-<!-- ============ INICIO / BÚSQUEDA ============ -->
+<!-- ============ INICIO: datos del evaluado ============ -->
 <section id="v-inicio">
   <header class="hero">
     <div class="top"><img class="logo" src="assets/img/logo-hochschild-blanco.png" alt="Hochschild Mining"><span class="chip" id="chipFecha">Evaluación</span></div>
-    <h1>Evaluación de <span>ingreso</span><br>SSOMA</h1>
-    <p>U.M. Pallancata – Selene · 40 preguntas · 50 minutos · Nota mínima 75 %</p>
+    <h1>Evaluación de <span>Inducción</span><br>Específica</h1>
+    <p>CIA Minera Ares S.A.C. · U.M. Pallancata – Selene · 20 preguntas · 50 minutos · aprueba con 15</p>
   </header>
   <div class="wrap lift">
-    <div class="card" id="cardBuscar">
-      <div id="jornadaBox"><div class="row"><span class="spin"></span><span class="muted">Buscando la evaluación de hoy…</span></div></div>
-      <div id="buscarBox" class="hide">
-        <label class="lbl" for="q">Ingresa tu número de DNI / CE</label>
-        <input id="q" class="inp" inputmode="numeric" maxlength="12" placeholder="Ej. 45871236" autocomplete="off" style="font-size:24px;letter-spacing:.12em;text-align:center;font-weight:700">
-        <button class="btn btn-gold btn-block" id="bDni" style="margin-top:12px" disabled>Ingresar →</button>
-        <div id="resultados" class="small" style="margin-top:10px"></div>
+    <div class="card" id="cardEx"><div class="row"><span class="spin"></span><span class="muted">Buscando el examen de hoy…</span></div></div>
+    <form class="card hide" id="fDatos" autocomplete="off">
+      <span class="lbl">Datos del evaluado</span>
+      <label class="small" for="fNom">Apellidos y nombres</label>
+      <input id="fNom" class="inp" placeholder="Ej. QUISPE MAMANI JUAN CARLOS" autocapitalize="characters" required>
+      <div class="g2" style="margin-top:10px">
+        <div><label class="small" for="fDni">DNI / CE</label><input id="fDni" class="inp" inputmode="numeric" maxlength="12" placeholder="45871236" required></div>
+        <div><label class="small" for="fCar">Cargo <span class="muted">(opcional)</span></label><input id="fCar" class="inp" placeholder="Ej. Perforista" autocapitalize="characters"></div>
       </div>
-    </div>
-    <div class="card small muted" style="margin-top:14px">
-      <b style="color:var(--ink)">¿Cómo funciona?</b> Escribe tu DNI, revisa que tus datos sean correctos y da clic en <b>Iniciar examen</b>. El tiempo corre desde ese momento. Al terminar verás tu nota y firmarás tu constancia.
-    </div>
-  </div>
-</section>
-
-<!-- ============ CONFIRMACIÓN ============ -->
-<section id="v-confirmar" class="hide">
-  <header class="hero" style="padding-bottom:70px">
-    <div class="top"><img class="logo" src="assets/img/logo-hochschild-blanco.png" alt=""><button class="chip" id="btnVolver">← Volver</button></div>
-    <h1 id="cNombre" style="font-size:clamp(24px,6vw,34px)">—</h1>
-    <p id="cSub">Revisa que tus datos sean correctos</p>
-  </header>
-  <div class="wrap lift">
-    <div class="card">
-      <span class="lbl">Tus datos (registrados por Gestión Humana)</span>
-      <dl class="dl" id="cDatos"></dl>
-    </div>
-    <div class="card" id="reglasCard">
-      <span class="lbl">Antes de empezar</span>
-      <ul class="rules">
-        <li><span class="ic">40</span><div><b>40 preguntas para marcar.</b> 15 de tu PETS, 10 de normas y reglas de oro, 10 de emergencias y 5 de IPERC y derecho a negarse.</div></li>
-        <li><span class="ic">50'</span><div><b>50 minutos</b> desde que presionas «Iniciar». Al llegar a cero, el examen se envía solo.</div></li>
-        <li><span class="ic">↔</span><div>Puedes <b>saltar preguntas y volver</b> después. Marca con ⚑ las que quieras revisar.</div></li>
-        <li><span class="ic">!</span><div><b>No salgas de esta página.</b> Cambiar de app, de pestaña o minimizar queda registrado. A la <b>3.ª salida</b> el examen se envía automáticamente.</div></li>
-        <li><span class="ic">75</span><div>Apruebas con <b>75 % (30 de 40)</b>. Al final verás tu nota y firmarás tu constancia.</div></li>
+      <label class="small" for="fEmp" style="margin-top:10px;display:block">Empresa</label>
+      <input id="fEmp" class="inp" placeholder="Ej. CIA MINERA ARES / nombre de la contratista" autocapitalize="characters" required>
+      <div class="small muted" style="margin-top:8px">Fecha: <b id="fFecha" style="color:var(--ink)"></b></div>
+      <ul class="rules" style="margin-top:16px">
+        <li><span class="ic">20</span><div><b>20 preguntas para marcar.</b> Algunas dicen <b>«Marque todas las correctas»</b>: ahí puede haber más de una respuesta y debe marcarlas todas.</div></li>
+        <li><span class="ic">50'</span><div><b>50 minutos</b> desde que presiona «Iniciar». Al llegar a cero, el examen se envía solo.</div></li>
+        <li><span class="ic">↔</span><div>Puede <b>saltar preguntas y volver</b> después. Marque con ⚑ las que quiera revisar.</div></li>
+        <li><span class="ic">!</span><div><b>No salga de esta página.</b> Cambiar de app o pestaña queda registrado; a la <b>3.ª salida</b> el examen se envía solo.</div></li>
+        <li><span class="ic">15</span><div>Aprueba con <b>15 de 20</b>. Al final verá su nota y firmará su examen.</div></li>
       </ul>
-      <label class="chk"><input type="checkbox" id="acepto"> <span>Confirmo que estos son mis datos. Declaro que soy la persona indicada, que rendiré el examen de forma personal y sin ayuda, y que acepto las reglas de la evaluación.</span></label>
-      <button class="btn btn-gold btn-block" id="btnIniciar" style="margin-top:16px" disabled>▶ Iniciar examen</button>
-    </div>
+      <label class="chk"><input type="checkbox" id="acepto"> <span>Declaro que mis datos son correctos y que rendiré el examen de forma personal, sin ayuda ni material de consulta.</span></label>
+      <div id="fMsg" class="small" style="color:var(--bad);margin-top:8px"></div>
+      <button type="submit" class="btn btn-gold btn-block" id="btnIniciar" style="margin-top:12px" disabled>▶ Iniciar examen</button>
+    </form>
   </div>
 </section>
 
@@ -72,10 +56,11 @@
     <div class="prog"><i id="progBar"></i></div>
   </div>
   <div class="qwrap">
-    <div class="row" style="justify-content:space-between"><span class="secname" id="qSec">—</span><span class="small muted" id="qCont">0/40 respondidas</span></div>
+    <div class="row" style="justify-content:space-between"><span class="secname" id="qSec">—</span><span class="small muted" id="qCont">0/20 respondidas</span></div>
     <div class="qcard" id="qCard">
-      <div class="qnum" id="qNum">Pregunta 1 de 40</div>
+      <div class="qnum" id="qNum">Pregunta 1 de 20</div>
       <div class="qtxt" id="qTxt"></div>
+      <div class="multi hide" id="qMulti">☑ Puede marcar varias alternativas</div>
       <div class="opts" id="qOpts"></div>
     </div>
   </div>
@@ -99,36 +84,30 @@
       <div class="ring" id="rRing"></div>
       <div class="verdict" id="rVer">—</div>
       <div class="muted small" id="rDet"></div>
-      <div class="bars" id="rBars" style="text-align:left;margin-top:16px"></div>
     </div>
     <div class="card" id="firmaCard">
-      <span class="lbl">Firma de constancia</span>
-      <p class="small" style="margin-top:0">Declaro que rendí personalmente esta evaluación de ingreso en materia de Seguridad y Salud Ocupacional, que los datos consignados son correctos y que estoy conforme con el resultado obtenido.</p>
-      <div class="sigbox"><canvas id="sig"></canvas><div class="line"></div><div class="ph" id="sigPh">Firma aquí con tu dedo</div></div>
-      <div class="row" style="margin-top:12px"><button class="btn btn-line" id="sigClear">Borrar</button><button class="btn btn-gold grow" id="sigOk">✍ Firmar y generar constancia</button></div>
+      <span class="lbl">Firma del examen</span>
+      <p class="small" style="margin-top:0">Declaro que rendí personalmente esta evaluación de Inducción Específica, que mis datos son correctos y que estoy conforme con el resultado obtenido.</p>
+      <div class="sigbox"><canvas id="sig"></canvas><div class="line"></div><div class="ph" id="sigPh">Firme aquí con su dedo</div></div>
+      <div class="row" style="margin-top:12px"><button class="btn btn-line" id="sigClear">Borrar</button><button class="btn btn-gold grow" id="sigOk">✍ Firmar mi examen</button></div>
     </div>
     <div class="card center hide" id="firmadoCard">
       <div style="font-size:42px">✅</div>
-      <h3 style="font-size:22px;margin:6px 0">Constancia registrada</h3>
-      <p class="muted small">Código de verificación: <b id="rCod" style="color:var(--ink)"></b></p>
-      <a class="btn btn-dark btn-block" id="rVerC" href="#">Ver / imprimir constancia</a>
-      <p class="small muted" style="margin-bottom:0">Ya puedes cerrar esta página y entregar el celular.</p>
+      <h3 style="font-size:22px;margin:6px 0">Examen firmado y registrado</h3>
+      <p class="muted small">Código de constancia: <b id="rCod" style="color:var(--ink)"></b></p>
+      <p class="small muted" style="margin-bottom:0">Su examen queda guardado en Seguridad Industrial. Ya puede cerrar esta página y entregar el celular.</p>
     </div>
   </div>
 </section>
 
-<!-- ============ CONSTANCIA ============ -->
-<section id="v-constancia" class="hide"></section>
+<!-- ============ VERIFICACIÓN ============ -->
+<section id="v-verif" class="hide"></section>
 
-<div class="foot noprint" id="pie">Seguridad Industrial · U.M. Pallancata – Selene<br><a href="admin.html" style="display:inline-block;margin-top:10px;color:var(--gold3);font-weight:700;text-decoration:none;border:1px solid var(--line);padding:8px 14px;border-radius:10px;background:#fff">🔒 Acceso Seguridad Industrial</a></div>
+<div class="foot noprint" id="pie">Seguridad Industrial · U.M. Pallancata – Selene<br><a href="admin" class="adm-link">🔒 Acceso Seguridad Industrial</a></div>
 
 <script src="lib/qrcode.js"></script>
-<script src="js/banco.js"></script>
-<script src="js/unidad.js"></script>
-<script src="js/pets_ext.js"></script>
-<script src="js/pets.js"></script>
+<script src="js/banco_v1.js"></script>
 <script src="js/core.js"></script>
-<script src="js/constancia.js"></script>
 <script src="js/examen.js"></script>
 </body>
 </html>
