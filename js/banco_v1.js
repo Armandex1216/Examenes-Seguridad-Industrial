@@ -275,7 +275,7 @@ window.BANCO_V1 = {
 "t": "En un trabajo en caliente, ¿dónde debe ubicarse el extintor de 6 kg?",
 "o": [
 "A 2 m como máximo, del lado hacia donde el viento lleva el humo y las chispas",
-"A 2 m como máximo y a favor del viento",
+"A 2 m como máximo, en un punto opuesto al sentido de la dirección del viento (a favor del viento)",
 "A 5 m como mínimo para que no se dañe",
 "Dentro de la camioneta más cercana"
 ],
