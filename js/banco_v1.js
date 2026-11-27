@@ -384,7 +384,7 @@ window.BANCO_V1 = {
 "o": [
 "Chimeneas, piques, Galloway y Alimak",
 "Interior de molinos de bolas / SAG durante mantenimiento",
-"Tanques cisterna de combustible o agua",
+"Interior de tanques cisterna de combustible o agua (mantenimiento o inspección)",
 "Una excavación de 3 m de profundidad"
 ],
 "m": 1
@@ -716,12 +716,13 @@ window.BANCO_V1 = {
 {
 "id": "F01",
 "c": "F",
-"t": "¿Qué EPP se usa en INTERIOR MINA adicionalmente al de superficie? (Marque todas las correctas)",
+"t": "Según el estándar de EPP, ¿cuáles forman parte del EPP para trabajar en INTERIOR MINA? (Marque todas las correctas)",
 "o": [
+"Lentes de seguridad",
+"Respirador de media cara con filtros específicos",
 "Detector de gases",
 "Autorrescatador y correa",
-"Lentes de seguridad",
-"Respirador de media cara con filtros"
+"Zapatos de seguridad en lugar de botas de seguridad"
 ],
 "m": 1
 },
@@ -1221,12 +1222,12 @@ window.BANCO_V1 = {
 {
 "id": "K09",
 "c": "K",
-"t": "Tiene un puñado de envolturas de galletas y caramelos. ¿En qué contenedor de residuos las dispone?",
+"t": "Según la NTP 900.058:2019, las envolturas metalizadas de galletas y caramelos (con restos de alimento) son residuos no aprovechables. ¿En qué contenedor se disponen?",
 "o": [
-"Azul (papel y cartón)",
 "Blanco (plásticos)",
-"Negro (residuos no aprovechables)",
-"Amarillo (metales)"
+"Amarillo (metales)",
+"Negro (no aprovechables)",
+"Marrón (orgánicos)"
 ],
 "m": 0
 }
