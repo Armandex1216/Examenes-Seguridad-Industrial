@@ -193,7 +193,7 @@ window.BANCO_V1 = {
 "Trabajos en caliente",
 "Trabajos en espacios confinados",
 "Bloqueo y etiquetado de fuentes de energía",
-"Llenado de reportes de asistencia en oficina"
+"Inspección visual mensual de extintores"
 ],
 "m": 1
 },
@@ -205,7 +205,7 @@ window.BANCO_V1 = {
 "El rombo NFPA 704 del envase",
 "La Hoja de Datos de Seguridad (MSDS)",
 "El PETAR",
-"La factura o guía de remisión"
+"La ficha técnica comercial del producto"
 ],
 "m": 0
 },
@@ -253,7 +253,7 @@ window.BANCO_V1 = {
 "Un ATS (Análisis de Trabajo Seguro)",
 "Una MSDS",
 "Un estándar corporativo",
-"Nada, basta con la orden del supervisor"
+"Un PETAR, sin necesidad de otro documento"
 ],
 "m": 0
 },
@@ -262,7 +262,7 @@ window.BANCO_V1 = {
 "c": "C",
 "t": "Va a soldar y cerca hay trapos con aceite, pintura y madera. ¿Qué debe hacer antes de empezar?",
 "o": [
-"Soldar rápido para que no llegue a prenderse",
+"Colocar el extintor al costado y empezar",
 "Retirar ese material o cubrirlo con biombos o mantas ignífugas",
 "Mojar el piso con agua y empezar",
 "Avisar a los compañeros y comenzar con cuidado"
@@ -286,10 +286,10 @@ window.BANCO_V1 = {
 "c": "C",
 "t": "En un trabajo en caliente, ¿cuál es la función del vigía (observador de fuego)?",
 "o": [
-"Soldar cuando el soldador se cansa",
+"Supervisar la calidad de la soldadura",
 "Observar el área para detectar y apagar a tiempo cualquier inicio de fuego",
-"Traer materiales del almacén",
-"Firmar el PETAR en lugar del soldador"
+"Sujetar la pieza mientras se suelda",
+"Llenar el PETAR mientras el soldador trabaja"
 ],
 "m": 0
 },
@@ -325,7 +325,7 @@ window.BANCO_V1 = {
 "A la baranda de una escalera portátil",
 "A un punto de anclaje resistente ubicado por encima del trabajador",
 "A una tubería o cable eléctrico cercano",
-"A la altura de los pies para mayor comodidad"
+"A la altura de la cintura, en cualquier estructura firme"
 ],
 "m": 0
 },
@@ -335,7 +335,7 @@ window.BANCO_V1 = {
 "t": "Un arnés detuvo la caída de un trabajador y aparentemente quedó bien. ¿Qué se hace con él?",
 "o": [
 "Se sigue usando si no se ve roto",
-"Se lava y se vuelve a usar",
+"Se inspecciona y, si las costuras están bien, se vuelve a usar",
 "Se da de baja y ya no se usa",
 "Se usa solo para trabajos cortos"
 ],
@@ -358,10 +358,10 @@ window.BANCO_V1 = {
 "c": "C",
 "t": "Antes de ingresar a un espacio confinado (tanque, chimenea, buzón), ¿qué se debe hacer?",
 "o": [
-"Ingresar rápido y salir rápido",
-"Oler el ambiente para ver si hay gas",
+"Ventilar 5 minutos e ingresar",
+"Ingresar con respirador de media cara",
 "Medir los gases y contar con PETAR y un vigía en el exterior",
-"Encender un fósforo para ver si hay oxígeno"
+"Ingresar acompañado de dos compañeros"
 ],
 "m": 0
 },
@@ -370,10 +370,10 @@ window.BANCO_V1 = {
 "c": "C",
 "t": "Un compañero se desmaya dentro de un espacio confinado. ¿Qué hace el vigía?",
 "o": [
-"Ingresa de inmediato sin protección para sacarlo",
+"Ingresa con un respirador de media cara para sacarlo",
 "Da la alarma y activa el rescate, sin ingresar",
-"Espera a que despierte",
-"Cierra la entrada para que no salga gas"
+"Pide a otro trabajador que ingrese mientras él vigila",
+"Espera unos minutos a que se recupere"
 ],
 "m": 0
 },
@@ -382,10 +382,10 @@ window.BANCO_V1 = {
 "c": "C",
 "t": "En un espacio confinado con POCO OXÍGENO, ¿sirve un respirador de media cara con filtros?",
 "o": [
-"Sí, si el respirador es nuevo",
-"Sí, cambiando los filtros cada hora",
-"No, está prohibido porque los filtros no dan oxígeno",
-"Sí, si se respira despacio"
+"Sí, si tiene filtros para gases",
+"Sí, si el ingreso dura menos de 20 minutos",
+"No, está prohibido en esa condición",
+"Sí, si además se ventila el espacio"
 ],
 "m": 0
 },
@@ -395,9 +395,9 @@ window.BANCO_V1 = {
 "t": "¿Para qué sirve colocar un candado y una tarjeta de bloqueo en un equipo?",
 "o": [
 "Para que nadie lo encienda mientras se le hace mantenimiento",
-"Para evitar que lo roben",
-"Para marcar que el equipo es nuevo",
-"Para registrar la asistencia del personal"
+"Para indicar que el equipo quedará inoperativo hasta fin de mes",
+"Para que solo el supervisor pueda encenderlo",
+"Para identificar al dueño del equipo"
 ],
 "m": 0
 },
@@ -408,8 +408,8 @@ window.BANCO_V1 = {
 "o": [
 "Se retira la tarjeta para que no estorbe",
 "Se verifica que el equipo no funcione (no arranque)",
-"Se pide al operador que lo encienda un momento",
-"Se empieza de inmediato"
+"Se retira el candado un momento para probar el equipo",
+"Se avisa por radio y se empieza"
 ],
 "m": 0
 },
@@ -421,7 +421,7 @@ window.BANCO_V1 = {
 "Puede usarse con cuidado",
 "No es seguro operarlo o está en mantenimiento, y no debe usarse",
 "Solo puede usarlo el supervisor",
-"Debe usarse solo en el turno noche"
+"Solo puede usarlo el mecánico que colocó la tarjeta"
 ],
 "m": 0
 },
@@ -444,7 +444,7 @@ window.BANCO_V1 = {
 "o": [
 "Cualquier trabajador que esté cerca",
 "Solo el rigger o señalero designado",
-"El supervisor desde la oficina",
+"El supervisor de la maniobra, por radio o a viva voz",
 "El conductor de la camioneta de apoyo"
 ],
 "m": 0
@@ -706,7 +706,7 @@ window.BANCO_V1 = {
 "c": "E",
 "t": "Durante la inspección de un extintor, la aguja del manómetro está en la zona ROJA. Esto significa que:",
 "o": [
-"El extintor está sobrecargado y es más eficaz",
+"El extintor está lleno y listo para usar",
 "El extintor está descargado o con baja presión; se retira y se reporta",
 "El extintor está operativo",
 "Solo debe agitarse antes de usarlo"
@@ -757,7 +757,7 @@ window.BANCO_V1 = {
 "o": [
 "Solo barbiquejo",
 "Porta lámpara, cintas reflectantes y barbiquejo/carrilera",
-"Stickers de la empresa contratista",
+"Linterna de mano y lentes oscuros",
 "Visera desmontable"
 ],
 "m": 0
@@ -873,7 +873,7 @@ window.BANCO_V1 = {
 {
 "id": "H02",
 "c": "H",
-"t": "Un trabajador debe hacer el mantenimiento de un tablero eléctrico, pero no tiene candado ni tarjeta, así que solo lo desenergiza y trabaja. ¿Qué regla de tolerancia cero incumple?",
+"t": "Un trabajador apaga la llave de un tablero y empieza su mantenimiento porque olvidó su candado y su tarjeta personal en el vestuario. ¿Qué regla de tolerancia cero incumple?",
 "o": [
 "Permitir o ingresar a una zona bloqueada",
 "Permitir o realizar trabajos en fajas sin guardas o barandas",
@@ -897,7 +897,7 @@ window.BANCO_V1 = {
 {
 "id": "H04",
 "c": "H",
-"t": "Un operador de minicargador retira la cadena de un área bloqueada para dejar su equipo durante el almuerzo, sin notar que es el pie de un echadero activo. ¿Qué regla de tolerancia cero incumple?",
+"t": "Un operador de minicargador retira la cadena con el letrero «NO PASE» para estacionar su equipo durante el almuerzo, sin notar que es el pie de un echadero activo. ¿Qué regla de tolerancia cero incumple?",
 "o": [
 "Permitir o ingresar a una zona bloqueada",
 "Tareas de minado en labor no sostenida",
@@ -909,7 +909,7 @@ window.BANCO_V1 = {
 {
 "id": "H05",
 "c": "H",
-"t": "Ordenar el desatado y la perforación en un frente donde geomecánica indicó sostenimiento que aún no se instaló incumple la regla de tolerancia cero:",
+"t": "El supervisor ordena perforar un frente donde todavía no se colocan los pernos ni la malla que indicó geomecánica. ¿Qué regla de tolerancia cero incumple?",
 "o": [
 "Permitir o realizar tareas de minado en una labor no sostenida según geomecánica",
 "Permitir o ingresar a una zona bloqueada",
@@ -921,7 +921,7 @@ window.BANCO_V1 = {
 {
 "id": "H06",
 "c": "H",
-"t": "Limpiar material derramado junto a una faja transportadora en funcionamiento que no tiene guardas incumple la regla de tolerancia cero:",
+"t": "Un ayudante limpia el material derramado junto a la polea de una faja en movimiento, a la que le retiraron las protecciones para el mantenimiento. ¿Qué regla de tolerancia cero incumple?",
 "o": [
 "Trabajos con equipos eléctricos sin bloquear",
 "Permitir o realizar trabajos en fajas transportadoras sin guardas o barandas",
@@ -1010,7 +1010,7 @@ window.BANCO_V1 = {
 "Colgar de inmediato para no ocupar la línea",
 "Mantenerte en línea hasta que Z1 confirme la información proporcionada",
 "Ir personalmente a buscar la ambulancia",
-"Llamar a tu familia"
+"Ir al lugar a ayudar aunque no sepas primeros auxilios"
 ],
 "m": 0
 },
@@ -1021,7 +1021,7 @@ window.BANCO_V1 = {
 "o": [
 "Mantenerse en línea con Z1",
 "Comunicar la emergencia al supervisor del área donde ocurrió",
-"Tomar fotografías del evento",
+"Esperar en el lugar hasta que llegue la ambulancia",
 "Retirarse del lugar"
 ],
 "m": 0
@@ -1034,7 +1034,7 @@ window.BANCO_V1 = {
 "Lavar la herida con abundante agua y dejarla al aire",
 "Cubrir la herida con un apósito o gasa limpia y presionar directamente",
 "Aplicar un torniquete en todos los casos",
-"Buscar primero la MSDS"
+"Darle de beber agua y esperar que deje de sangrar"
 ],
 "m": 0
 },
@@ -1116,7 +1116,7 @@ window.BANCO_V1 = {
 "t": "Según la Política de SST de Hochschild, la participación de los trabajadores en la gestión de seguridad se garantiza a través de:",
 "o": [
 "Sus representantes en los comités",
-"Las redes sociales",
+"El área de Recursos Humanos",
 "Los gerentes de cada área",
 "Las empresas proveedoras"
 ],
@@ -1222,12 +1222,12 @@ window.BANCO_V1 = {
 {
 "id": "K09",
 "c": "K",
-"t": "Según la NTP 900.058:2019, las envolturas metalizadas de galletas y caramelos (con restos de alimento) son residuos no aprovechables. ¿En qué contenedor se disponen?",
+"t": "Según la NTP 900.058:2019, ¿en qué contenedor se disponen las envolturas metalizadas de galletas y caramelos con restos de alimento?",
 "o": [
-"Blanco (plásticos)",
-"Amarillo (metales)",
-"Negro (no aprovechables)",
-"Marrón (orgánicos)"
+"Blanco",
+"Amarillo",
+"Negro",
+"Marrón"
 ],
 "m": 0
 }
