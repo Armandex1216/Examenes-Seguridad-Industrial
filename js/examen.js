@@ -100,7 +100,7 @@
         R.extra_min = x.extra_min || 0;
         offset = Date.now() - new Date(x.ahora).getTime();
         if (x.estado === "finalizado") { activo = false; clearInterval(tick); clearInterval(latido); try { localStorage.removeItem(KEY()); } catch (e) {}
-          rpc("ind_iniciar", { p_examen: EXA.id, p_dni: dni, p_nombres: R.nombres, p_empresa: R.empresa, p_cargo: R.cargo || "", p_version: 0, p_qids: [] }).then(d => { irResultado(d); if (d.motivo === "cerrado") alerta("🔒", "Examen cerrado", "El evaluador cerró el examen. Se envió con las respuestas que marcó hasta ese momento. Firme su examen."); }); }
+          rpc("ind_iniciar", { p_examen: EXA.id, p_dni: dni, p_nombres: R.nombres, p_empresa: R.empresa, p_cargo: R.cargo || "", p_version: 0, p_qids: [] }).then(d => { irResultado(d); if (d.motivo === "cerrado" || d.motivo === "evaluador") alerta("🔒", "Examen cerrado", "El evaluador cerró su examen. Se envió con las respuestas que marcó hasta ese momento. Firme su examen."); }); }
       }).catch(() => {}).finally(() => repEnCurso = false);
   }
   function reloj() {
@@ -210,7 +210,7 @@
     requestAnimationFrame(() => setTimeout(() => $("#arc").style.strokeDashoffset = C * (1 - pct / 100), 60));
     $("#rVer").className = "verdict " + (d.aprobado ? "ok" : "bad"); $("#rVer").textContent = d.aprobado ? "¡APROBADO!" : "DESAPROBADO";
     $("#rDet").textContent = d.aprobado ? "Superó la nota mínima de 15 de 20. Firme su examen." : "No alcanzó la nota mínima de 15. Firme su examen y comuníquese con el evaluador.";
-    if (d.motivo === "cerrado") $("#rDet").textContent = "El evaluador cerró el examen y se envió con las respuestas que marcó hasta ese momento. " + $("#rDet").textContent;
+    if (d.motivo === "cerrado" || d.motivo === "evaluador") $("#rDet").textContent = "El evaluador cerró su examen y se envió con las respuestas que marcó hasta ese momento. " + $("#rDet").textContent;
     if (d.firmado) okFirma(d.codigo); else { $("#firmaCard").classList.remove("hide"); $("#firmadoCard").classList.add("hide"); setTimeout(initFirma, 60); }
   }
   function okFirma(cod) { $("#firmaCard").classList.add("hide"); $("#firmadoCard").classList.remove("hide"); $("#rCod").textContent = cod; }
