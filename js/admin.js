@@ -84,7 +84,7 @@
       return { fin: true, bloq, html: r.motivo === "salidas" ? `<span class="tag tag-bad">⛔ Bloqueado</span><div class="small muted">por 3 salidas</div>` : r.motivo === "tiempo" ? `<span class="tag tag-mid">⏱ Tiempo agotado</span><div class="small muted">se envió solo</div>` : `<span class="tag tag-ok">✔ Terminó</span>` };
     }
     if (r.qn === 0) return { html: `<span class="tag tag-mid">Habilitado · por iniciar</span>` };
-    const resta = (50 + (r.extra_min || 0)) * 60000 - (ahora - new Date(r.inicio).getTime());
+    const resta = (CFG.minutos + (r.extra_min || 0)) * 60000 - (ahora - new Date(r.inicio).getTime());
     const on = r.ping && ahora - new Date(r.ping).getTime() < 45000;
     if (resta <= 0) return { bloq: true, vencido: true, html: `<span class="tag tag-bad">⏱ Tiempo vencido</span><div class="small muted">no llegó a enviar</div>` };
     const mm = Math.floor(resta / 60000), ss = Math.floor(resta % 60000 / 1000);
@@ -119,7 +119,7 @@
       if (a === "ver") return verExamen(id);
       if (a === "t5" || a === "t10") { const n = a === "t5" ? 5 : 10; await A("ind_admin_control", { p_accion: "tiempo", p_id: id, p_valor: n }); toast(`+${n} min para ${r.nombres}. Le aparecerá en su celular en unos segundos.`, "ok"); return refrescar(); }
       if (a === "unl") { const n = await minutos(r); if (!n) return; await A("ind_admin_control", { p_accion: "desbloquear", p_id: id, p_valor: n }); toast(`Examen desbloqueado. Que vuelva a escanear el QR con el DNI ${r.dni}.`, "ok"); return refrescar(); }
-      if (a === "reini" && await pregunta("Habilitar nuevo intento", `${r.nombres} rendirá un examen NUEVO desde cero, con otra versión y 50 minutos. El intento anterior queda en su historial. (Si solo quiere que continúe el mismo examen, use «Desbloquear».)`)) { await A("ind_admin_accion", { p_accion: "reiniciar", p_id: id }); toast("Nuevo intento habilitado", "ok"); refrescar(); }
+      if (a === "reini" && await pregunta("Habilitar nuevo intento", `${r.nombres} rendirá un examen NUEVO desde cero, con otra versión y ${CFG.minutos} minutos. El intento anterior queda en su historial. (Si solo quiere que continúe el mismo examen, use «Desbloquear».)`)) { await A("ind_admin_accion", { p_accion: "reiniciar", p_id: id }); toast("Nuevo intento habilitado", "ok"); refrescar(); }
       if (a === "del" && await pregunta("Eliminar examen", `Se eliminará el examen de ${r.nombres} con su firma. No se puede deshacer.`, true)) { await A("ind_admin_accion", { p_accion: "borrar", p_id: id }); refrescar(); }
     } catch (e) { toast(e.message, "err"); }
   }
@@ -177,7 +177,7 @@
     x.fillStyle = "#d8d2c4"; x.font = "36px Arial"; x.fillText(fijo ? "Abre siempre el examen del día" : `${fFecha(EACT.fecha)} · ${EACT.codigo}`, W / 2, 510);
     const q = new Image(); q.src = qrPNG(url, 860); await q.decode(); x.drawImage(q, (W - 860) / 2, 570, 860, 860);
     x.fillStyle = "#fff"; x.font = "36px Arial"; x.fillText("Escanee con la cámara de su celular", W / 2, 1510);
-    x.fillStyle = "#c39531"; x.fillText("20 preguntas · 50 minutos · aprueba con 15", W / 2, 1570);
+    x.fillStyle = "#c39531"; x.fillText("20 preguntas · 40 minutos · aprueba con 15", W / 2, 1570);
     x.fillStyle = "#8d8a83"; x.font = "28px Arial"; x.fillText(url.replace(/^https?:\/\//, ""), W / 2, 1650);
     const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = fijo ? "QR_Examen_FIJO.png" : `QR_Examen_${EACT.fecha}.png`; a.click();
   }

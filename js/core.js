@@ -2,7 +2,7 @@
 window.CFG = {
   url: "https://sivlsmvdmvrdmldfvqle.supabase.co",
   key: "sb_publishable_PSNPWJlTzF7kDVbE34tnyw_bY059IwG",
-  minutos: 50, total: 20, aprobar: 15, versiones: 10, maxSalidas: 3
+  minutos: 40, total: 20, aprobar: 15, versiones: 10, maxSalidas: 3
 };
 const BANCOS = { v1: window.BANCO_V1 };
 
