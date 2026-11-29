@@ -7,6 +7,7 @@ window.CFG = {
 const BANCOS = { v1: window.BANCO_V1 };
 
 const MSG = {
+  EXAMEN_CERRADO: "El examen de hoy ya fue cerrado por el evaluador. Solo pueden ingresar quienes ya lo habían empezado.",
   EXAMEN_NO_DISPONIBLE: "El examen de hoy no está disponible o ya fue cerrado.",
   DNI_INVALIDO: "El DNI / CE debe tener entre 8 y 12 dígitos.",
   DATOS_INCOMPLETOS: "Completa tus apellidos y nombres y tu empresa.",

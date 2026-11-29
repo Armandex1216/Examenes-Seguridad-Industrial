@@ -156,7 +156,7 @@
     const ws = XLSX.utils.json_to_sheet(rows); ws["!cols"] = [{ wch: 5 }, { wch: 11 }, { wch: 36 }, { wch: 11 }, { wch: 30 }, { wch: 20 }, { wch: 8 }, { wch: 9 }, { wch: 9 }, { wch: 11 }, { wch: 10 }, { wch: 13 }, { wch: 8 }, { wch: 8 }, { wch: 14 }, { wch: 8 }];
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "RESULTADOS"); XLSX.writeFile(wb, `Resultados_Induccion_${EACT.fecha}.xlsx`);
   };
-  $("#bEstado").onclick = async () => { const nv = EACT.estado === "abierto" ? "cerrar" : "abrir"; await A("ind_admin_accion", { p_accion: nv, p_id: EACT.id }); EACT.estado = nv === "cerrar" ? "cerrado" : "abierto"; abrir(EACT.id); toast("Examen " + EACT.estado, "ok"); };
+  $("#bEstado").onclick = async () => { const nv = EACT.estado === "abierto" ? "cerrar" : "abrir"; if (nv === "cerrar" && !await pregunta("Cerrar examen", "Ya no podrán ingresar personas nuevas. Quienes están rindiendo pueden terminar con normalidad, y puede seguir dando recuperaciones o desbloqueos.")) return; await A("ind_admin_accion", { p_accion: nv, p_id: EACT.id }); EACT.estado = nv === "cerrar" ? "cerrado" : "abierto"; abrir(EACT.id); toast("Examen " + EACT.estado, "ok"); };
   $("#bBorrarE").onclick = async () => { if (await pregunta("Eliminar examen del día", `Se eliminará el examen del ${fCorta(EACT.fecha)} con TODOS los exámenes rendidos y sus firmas. No se puede deshacer.`, true)) { await A("ind_admin_accion", { p_accion: "borrar_examen", p_id: EACT.id }); EXS = []; tab("examenes"); } };
   $("#bQR").onclick = () => mostrarQR();
   function mostrarQR() {

@@ -29,7 +29,7 @@
       EXA = await rpc("ind_examen", { p_codigo: qs.get("e") || null });
       if (!EXA && qs.get("e")) EXA = await rpc("ind_examen", { p_codigo: null });
       if (!EXA) { box.innerHTML = `<div class="center" style="padding:10px"><div style="font-size:40px">📅</div><h3 style="font-size:22px;margin:6px 0">No hay examen programado para hoy</h3><p class="muted small">El examen solo se habilita el día en que Seguridad Industrial lo genera. Consulte con el evaluador.</p></div>`; return; }
-      box.innerHTML = `<span class="lbl">Examen de hoy</span><b style="font-size:17px">${esc(EXA.titulo)}</b><div class="muted small">${fFecha(EXA.fecha)} · Código ${esc(EXA.codigo)}</div>`;
+      box.innerHTML = `<span class="lbl">Examen de hoy</span><b style="font-size:17px">${esc(EXA.titulo)}</b><div class="muted small">${fFecha(EXA.fecha)} · Código ${esc(EXA.codigo)}</div>${EXA.estado === "cerrado" ? `<div class="small" style="margin-top:8px;color:#b23b12"><b>🔒 Examen cerrado.</b> Solo pueden continuar quienes ya lo empezaron hoy (ingrese con su mismo DNI).</div>` : ""}`;
       $("#fFecha").textContent = fFecha(EXA.fecha);
       $("#fDatos").classList.remove("hide");
       try { const g = JSON.parse(localStorage.getItem("evi_datos") || "null"); if (g && g.f === EXA.fecha) { $("#fNom").value = g.n; $("#fDni").value = g.d; $("#fEmp").value = g.e; $("#fCar").value = g.c || ""; } } catch (e) {}
