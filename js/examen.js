@@ -71,6 +71,7 @@
       if (reanuda) st.salidas++;
       guardar(); empezar();
       if (habilitado) alerta("✅", "Examen habilitado", `El evaluador habilitó su examen. Continúe donde se quedó; sus respuestas se conservaron.`);
+      else if (!prev && d.intento > 1) alerta("📝", "Examen de recuperación", `Es el <b>mismo examen</b> que rindió antes, con las respuestas en blanco. Tiene <b>${d.duracion || CFG.minutos} minutos</b>. Lea con calma cada pregunta.`);
       else if (reanuda) { reportar(true); if (st.salidas >= CFG.maxSalidas) return enviar("salidas"); alerta("🔄", "Examen reanudado", `Su tiempo siguió corriendo desde las ${fHora(d.inicio).slice(0, 5)}. Salidas registradas: <b>${st.salidas} de ${CFG.maxSalidas}</b>.`); }
     } catch (er) { $("#fMsg").textContent = er.message; b.disabled = false; b.textContent = "▶ Iniciar examen"; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
   };
@@ -85,7 +86,7 @@
     pintar(); tick = setInterval(reloj, 500); reloj();
     clearInterval(latido); latido = setInterval(() => reportar(true), 20000); reportar(true);
   }
-  const restante = () => (CFG.minutos + (R.extra_min || 0)) * 60000 - (Date.now() - offset - new Date(R.inicio).getTime());
+  const restante = () => ((R.duracion || CFG.minutos) + (R.extra_min || 0)) * 60000 - (Date.now() - offset - new Date(R.inicio).getTime());
   /* progreso en vivo para el panel del evaluador */
   let latido = null, repT = null, repEnCurso = false;
   function reportar(ya) {

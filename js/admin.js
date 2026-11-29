@@ -84,7 +84,8 @@
       return { fin: true, bloq, html: r.motivo === "salidas" ? `<span class="tag tag-bad">⛔ Bloqueado</span><div class="small muted">por 3 salidas</div>` : r.motivo === "tiempo" ? `<span class="tag tag-mid">⏱ Tiempo agotado</span><div class="small muted">se envió solo</div>` : `<span class="tag tag-ok">✔ Terminó</span>` };
     }
     if (r.qn === 0) return { html: `<span class="tag tag-mid">Habilitado · por iniciar</span>` };
-    const resta = (CFG.minutos + (r.extra_min || 0)) * 60000 - (ahora - new Date(r.inicio).getTime());
+    if (r.pendiente) return { html: `<span class="tag tag-mid">📝 Recuperación habilitada</span><div class="small muted">aún no ingresa · ${r.duracion || CFG.minutos} min</div>` };
+    const resta = ((r.duracion || CFG.minutos) + (r.extra_min || 0)) * 60000 - (ahora - new Date(r.inicio).getTime());
     const on = r.ping && ahora - new Date(r.ping).getTime() < 45000;
     if (resta <= 0) return { bloq: true, vencido: true, html: `<span class="tag tag-bad">⏱ Tiempo vencido</span><div class="small muted">no llegó a enviar</div>` };
     const mm = Math.floor(resta / 60000), ss = Math.floor(resta % 60000 / 1000);
@@ -94,23 +95,28 @@
     tb.innerHTML = `<tr><th>#</th>${conFecha ? "<th>Fecha</th>" : ""}<th>Apellidos y nombres</th><th>DNI</th><th>Estado</th><th>Avance</th><th>Ver.</th><th>Inicio – fin</th><th>Nota</th><th>Salidas</th><th>Firma</th><th>Acciones</th></tr>` +
       (l.length ? l.map((r, i) => {
         const fin = r.estado === "finalizado", v = vivo(r), resp = r.respondidas || 0;
-        const av = fin ? `<span class="small">${resp}/20 respondidas</span>` : `<div class="avance"><b>Pregunta ${r.pregunta || 1}/20</b><div class="small muted">${resp}/20 respondidas</div><div class="bar"><i style="width:${resp * 5}%"></i></div></div>`;
+        const av = r.pendiente ? `<span class="muted small">—</span>` : fin ? `<span class="small">${resp}/20 respondidas</span>` : `<div class="avance"><b>Pregunta ${r.pregunta || 1}/20</b><div class="small muted">${resp}/20 respondidas</div><div class="bar"><i style="width:${resp * 5}%"></i></div></div>`;
         const sal = r.salidas || 0;
         return `<tr class="${v.bloq ? "bloq" : ""}"><td>${i + 1}</td>${conFecha ? `<td>${fCorta(r.fecha)}</td>` : ""}<td><b>${esc(r.nombres)}</b>${r.intento > 1 ? ` <span class="tag tag-mid">Intento ${r.intento}</span>` : ""}${r.desbloqueos ? ` <span class="tag tag-n" title="Veces desbloqueado">🔓${r.desbloqueos}</span>` : ""}<div class="small muted">${esc(r.empresa)}${r.cargo ? " · " + esc(r.cargo) : ""}</div></td><td>${esc(r.dni)}</td>
           <td>${v.html}</td><td>${av}</td><td><b>${VER[r.version] || "—"}</b></td>
-          <td class="small">${fHora(r.inicio).slice(0, 5)} – ${fin ? fHora(r.fin).slice(0, 5) : "…"}</td><td>${fin ? `<b>${r.correctas}/20</b><br>${r.aprobado ? `<span class="tag tag-ok">Aprobado</span>` : `<span class="tag tag-bad">Desaprob.</span>`}` : ""}</td><td><span class="sal s${Math.min(3, sal)}" title="Veces que salió de la pantalla del examen">${sal}/3</span></td><td>${r.firmado ? "✔" : fin ? "<span class='muted'>pend.</span>" : ""}</td>
-          <td class="acts">${v.curso ? `<button class="tmp" data-a="t5" data-id="${r.id}" title="Darle 5 minutos más">+5′</button><button class="tmp" data-a="t10" data-id="${r.id}" title="Darle 10 minutos más">+10′</button>` : ""}${fin || v.vencido ? `<button class="${v.bloq ? "unl" : ""}" data-a="unl" data-id="${r.id}" title="Desbloquear: reabrir el mismo examen con sus respuestas">${v.bloq ? "🔓 Desbloquear" : "🔓"}</button>` : ""}${fin ? `<button data-a="pdf" data-id="${r.id}" title="Descargar PDF">⬇ PDF</button><button data-a="ver" data-id="${r.id}" title="Ver respuestas">👁</button>` : ""}<button data-a="reini" data-id="${r.id}" title="Nuevo intento desde cero con otra versión">↺</button><button data-a="del" data-id="${r.id}" title="Eliminar">🗑</button></td></tr>`;
+          <td class="small">${r.pendiente ? "—" : fHora(r.inicio).slice(0, 5)} – ${fin ? fHora(r.fin).slice(0, 5) : "…"}</td><td>${fin ? `<b>${r.correctas}/20</b><br>${r.aprobado ? `<span class="tag tag-ok">Aprobado</span>` : `<span class="tag tag-bad">Desaprob.</span>`}` : ""}</td><td><span class="sal s${Math.min(3, sal)}" title="Veces que salió de la pantalla del examen">${sal}/3</span></td><td>${r.firmado ? "✔" : fin ? "<span class='muted'>pend.</span>" : ""}</td>
+          <td class="acts">${v.curso ? `<button class="tmp" data-a="t5" data-id="${r.id}" title="Darle 5 minutos más">+5′</button><button class="tmp" data-a="t10" data-id="${r.id}" title="Darle 10 minutos más">+10′</button>` : ""}${fin || v.vencido ? `<button class="${v.bloq ? "unl" : ""}" data-a="unl" data-id="${r.id}" title="Desbloquear: reabrir el mismo examen con sus respuestas">${v.bloq ? "🔓 Desbloquear" : "🔓"}</button>` : ""}${fin ? `<button data-a="pdf" data-id="${r.id}" title="Descargar PDF">⬇ PDF</button><button data-a="ver" data-id="${r.id}" title="Ver respuestas">👁</button>` : ""}${fin ? `<button data-a="reini" data-id="${r.id}" title="Recuperación: el mismo examen otra vez, en blanco y con el tiempo que usted elija">↺ Recuperación</button>` : ""}<button data-a="del" data-id="${r.id}" title="Eliminar">🗑</button></td></tr>`;
       }).join("") : `<tr><td colspan="12" class="muted center" style="padding:20px">Aún nadie ha ingresado. Cuando escaneen el QR aparecerán aquí en vivo.</td></tr>`);
     $$("[data-a]", tb).forEach(b => b.onclick = () => accion(b.dataset.a, b.dataset.id, l.find(x => x.id === b.dataset.id)));
   }
-  function minutos(r) {
+  function minutos(r, recu) {
     return new Promise(ok => {
       const m = document.createElement("div"); m.className = "modal";
-      m.innerHTML = `<div class="box"><div class="big">🔓</div><h3>Desbloquear examen</h3><p class="muted">Se reabrirá el examen de <b>${esc(r.nombres)}</b> con las respuestas que ya marcó y sus salidas vuelven a 0. Su nota y firma anteriores se anulan hasta que lo envíe de nuevo.</p>
-        <p class="small"><b>¿Cuánto tiempo mínimo le deja para terminar?</b> (si aún le quedaba más, lo conserva)</p><div class="minsel"><button class="btn btn-line" data-m="10">10 min</button><button class="btn btn-gold" data-m="15">15 min</button><button class="btn btn-line" data-m="25">25 min</button></div>
-        <p class="small muted">Luego dígale que vuelva a escanear el QR e ingrese el mismo DNI.</p><div class="acts"><button class="btn btn-line" data-n>Cancelar</button></div></div>`;
+      const ops = recu ? [20, 30, 45] : [10, 15, 25], def = recu ? 45 : 15;
+      m.innerHTML = `<div class="box"><div class="big">${recu ? "📝" : "🔓"}</div><h3>${recu ? "Examen de recuperación" : "Desbloquear examen"}</h3>
+        <p class="muted">${recu ? `<b>${esc(r.nombres)}</b> rendirá <b>el mismo examen</b> que ya dio (mismas preguntas), con las respuestas en blanco. Su intento anterior (nota ${r.correctas ?? "—"}/20) queda guardado en el historial.` : `Se reabrirá el examen de <b>${esc(r.nombres)}</b> con las respuestas que ya marcó y sus salidas vuelven a 0. Su nota y firma anteriores se anulan hasta que lo envíe de nuevo.`}</p>
+        <p class="small"><b>${recu ? "¿Cuánto tiempo tendrá?" : "¿Cuánto tiempo mínimo le deja para terminar?"}</b>${recu ? " El tiempo empieza a correr cuando la persona ingresa." : " (si aún le quedaba más, lo conserva)"}</p>
+        <div class="minsel">${ops.map(n => `<button class="btn ${n === def ? "btn-gold" : "btn-line"}" data-m="${n}">${n} min</button>`).join("")}</div>
+        <div class="row" style="justify-content:center;gap:8px;align-items:center"><span class="small muted">Otro:</span><input id="mOtro" class="inp" type="number" min="5" max="120" placeholder="min" style="width:90px"><button class="btn btn-line" data-o>Usar</button></div>
+        <p class="small muted">Luego dígale que vuelva a escanear el QR e ingrese el mismo DNI (solo hasta las 11:59 p. m. de hoy).</p><div class="acts"><button class="btn btn-line" data-n>Cancelar</button></div></div>`;
       document.body.appendChild(m); $("[data-n]", m).onclick = () => { m.remove(); ok(0); };
       $$("[data-m]", m).forEach(b => b.onclick = () => { m.remove(); ok(+b.dataset.m); });
+      $("[data-o]", m).onclick = () => { const v = Math.round(+$("#mOtro", m).value); if (!(v >= 5 && v <= 120)) return toast("Ingrese entre 5 y 120 minutos", "err"); m.remove(); ok(v); };
     });
   }
   async function accion(a, id, r) {
@@ -119,7 +125,7 @@
       if (a === "ver") return verExamen(id);
       if (a === "t5" || a === "t10") { const n = a === "t5" ? 5 : 10; await A("ind_admin_control", { p_accion: "tiempo", p_id: id, p_valor: n }); toast(`+${n} min para ${r.nombres}. Le aparecerá en su celular en unos segundos.`, "ok"); return refrescar(); }
       if (a === "unl") { const n = await minutos(r); if (!n) return; await A("ind_admin_control", { p_accion: "desbloquear", p_id: id, p_valor: n }); toast(`Examen desbloqueado. Que vuelva a escanear el QR con el DNI ${r.dni}.`, "ok"); return refrescar(); }
-      if (a === "reini" && await pregunta("Habilitar nuevo intento", `${r.nombres} rendirá un examen NUEVO desde cero, con otra versión y ${CFG.minutos} minutos. El intento anterior queda en su historial. (Si solo quiere que continúe el mismo examen, use «Desbloquear».)`)) { await A("ind_admin_accion", { p_accion: "reiniciar", p_id: id }); toast("Nuevo intento habilitado", "ok"); refrescar(); }
+      if (a === "reini") { const n = await minutos(r, true); if (!n) return; await A("ind_admin_control", { p_accion: "recuperar", p_id: id, p_valor: n }); toast(`Recuperación habilitada (${n} min). Que vuelva a escanear el QR con el DNI ${r.dni}.`, "ok"); return refrescar(); }
       if (a === "del" && await pregunta("Eliminar examen", `Se eliminará el examen de ${r.nombres} con su firma. No se puede deshacer.`, true)) { await A("ind_admin_accion", { p_accion: "borrar", p_id: id }); refrescar(); }
     } catch (e) { toast(e.message, "err"); }
   }
