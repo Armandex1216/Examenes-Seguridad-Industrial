@@ -177,7 +177,7 @@
     x.fillStyle = "#d8d2c4"; x.font = "36px Arial"; x.fillText(fijo ? "Abre siempre el examen del día" : `${fFecha(EACT.fecha)} · ${EACT.codigo}`, W / 2, 510);
     const q = new Image(); q.src = qrPNG(url, 860); await q.decode(); x.drawImage(q, (W - 860) / 2, 570, 860, 860);
     x.fillStyle = "#fff"; x.font = "36px Arial"; x.fillText("Escanee con la cámara de su celular", W / 2, 1510);
-    x.fillStyle = "#c39531"; x.fillText("20 preguntas · 40 minutos · aprueba con 15", W / 2, 1570);
+    x.fillStyle = "#c39531"; x.fillText("20 preguntas · 45 minutos · aprueba con 15", W / 2, 1570);
     x.fillStyle = "#8d8a83"; x.font = "28px Arial"; x.fillText(url.replace(/^https?:\/\//, ""), W / 2, 1650);
     const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = fijo ? "QR_Examen_FIJO.png" : `QR_Examen_${EACT.fecha}.png`; a.click();
   }

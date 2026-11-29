@@ -1,6 +1,6 @@
 # Evaluación de Inducción Específica · U.M. Pallancata – Selene
 
-Examen por QR que reemplaza la entrevista de ingreso: **20 preguntas para marcar, 40 minutos, aprueba con 15/20**, tomadas de un banco de **100 preguntas** sobre la Inducción Específica HOC (conceptos e IPERC, PETS/PETAR, estándares de alto riesgo, colores, extintores, EPP, reglas de oro, tolerancia cero, emergencias Z1, negativa al trabajo, cultura HOC, ADN de la seguridad y reglas internas).
+Examen por QR que reemplaza la entrevista de ingreso: **20 preguntas para marcar, 45 minutos, aprueba con 15/20**, tomadas de un banco de **100 preguntas** sobre la Inducción Específica HOC (conceptos e IPERC, PETS/PETAR, estándares de alto riesgo, colores, extintores, EPP, reglas de oro, tolerancia cero, emergencias Z1, negativa al trabajo, cultura HOC, ADN de la seguridad y reglas internas).
 
 ## Cómo se usa
 1. `admin` (cuenta de Seguridad Industrial) → **Generar examen de hoy**: crea el código y el **QR del día**.
