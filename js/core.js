@@ -16,6 +16,8 @@ const MSG = {
   PIN_INCORRECTO: "Tu sesión expiró. Vuelve a ingresar.",
   CREDENCIALES_INCORRECTAS: "Correo o contraseña incorrectos.",
   CLAVE_ACTUAL_INCORRECTA: "La contraseña actual no es correcta.",
+  NO_EN_CURSO: "Esa persona ya no está rindiendo; use «Desbloquear».",
+  SIN_PREGUNTAS: "Esa persona aún no inicia su examen.",
   CLAVE_CORTA: "La nueva contraseña debe tener al menos 8 caracteres."
 };
 async function rpc(fn, args = {}) {

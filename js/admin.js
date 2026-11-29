@@ -60,37 +60,68 @@
     $("#dQR").innerHTML = `<div class="row" style="gap:18px;flex-wrap:wrap"><div style="background:#fff;padding:6px;border-radius:10px;border:1px solid var(--line)">${qrSVG(urlExamen(EACT), 150)}</div>
       <div class="grow"><b style="font-size:16px">QR del examen de este día</b><div class="small muted" style="margin:4px 0 10px">Los trabajadores lo escanean y entran directo al examen del ${fCorta(EACT.fecha)}. Solo funciona ese día.${EACT.fecha !== hoyLima() ? " <b>Hoy no está activo.</b>" : ""}</div>
       <div class="small" style="word-break:break-all;margin-bottom:10px">${esc(urlExamen(EACT))}</div>
-      <div class="row wrapr"><button class="btn btn-gold" data-q="full">Pantalla completa</button><button class="btn btn-line" data-q="png">⬇ Descargar QR</button><button class="btn btn-line" data-q="cp">Copiar enlace</button></div></div></div>`;
-    $$("[data-q]", $("#dQR")).forEach(b => b.onclick = () => ({ full: () => mostrarQR(), png: () => descargarQR(), cp: () => navigator.clipboard.writeText(urlExamen(EACT)).then(() => toast("Enlace copiado", "ok")) })[b.dataset.q]());
+      <div class="row wrapr"><button class="btn btn-gold" data-q="full">Pantalla completa</button><button class="btn btn-line" data-q="png">⬇ Descargar QR</button><button class="btn btn-line" data-q="cp">Copiar enlace</button><button class="btn btn-line" data-q="fijo" title="Un solo QR para pegar en la sala: siempre abre el examen del día">⬇ QR fijo (todos los días)</button></div></div></div>`;
+    $$("[data-q]", $("#dQR")).forEach(b => b.onclick = () => ({ full: () => mostrarQR(), png: () => descargarQR(), fijo: () => descargarQR(true), cp: () => copiar(urlExamen(EACT)) })[b.dataset.q]());
     await cargarRend();
-    refT = setInterval(() => { if ($("#autoRef").checked && !document.hidden) cargarRend(true); }, 20000);
+    refT = setInterval(() => { if ($("#autoRef").checked && !document.hidden) cargarRend(true); }, 10000);
     if (qr) mostrarQR();
   }
   async function cargarRend(silencio) {
     if (!silencio) $("#tblR").innerHTML = `<tr><td><span class="spin"></span></td></tr>`;
     try { ROWS = await A("ind_admin_lista", { p_examen: EACT.id, p_q: "" }); } catch (e) { return toast(e.message, "err"); }
     const f = ROWS.filter(r => r.estado === "finalizado"), ap = f.filter(r => r.aprobado);
-    $("#dKpis").innerHTML = `<div class="kpi y"><small>En curso</small><b>${ROWS.length - f.length}</b></div><div class="kpi"><small>Finalizados</small><b>${f.length}</b></div><div class="kpi g"><small>Aprobados</small><b>${ap.length}</b></div><div class="kpi r"><small>Desaprobados</small><b>${f.length - ap.length}</b></div><div class="kpi"><small>Nota promedio</small><b>${f.length ? (f.reduce((a, r) => a + r.correctas, 0) / f.length).toFixed(1) : "—"}</b></div>`;
+    const bl = ROWS.filter(r => vivo(r).bloq).length;
+    $("#dKpis").innerHTML = `<div class="kpi y"><small>Rindiendo ahora</small><b>${ROWS.length - f.length}</b></div><div class="kpi r"><small>Bloqueados / vencidos</small><b>${bl}</b></div><div class="kpi"><small>Finalizados</small><b>${f.length}</b></div><div class="kpi g"><small>Aprobados</small><b>${ap.length}</b></div><div class="kpi r"><small>Desaprobados</small><b>${f.length - ap.length}</b></div><div class="kpi"><small>Nota promedio</small><b>${f.length ? (f.reduce((a, r) => a + r.correctas, 0) / f.length).toFixed(1) : "—"}</b></div>`;
     pintarTabla($("#tblR"), filtrar(ROWS, $("#fq").value), false);
   }
   const filtrar = (l, q) => { q = norm(q).trim(); return !q ? l : l.filter(r => norm(r.nombres + " " + r.dni + " " + r.empresa).includes(q)); };
   $("#fq").oninput = () => pintarTabla($("#tblR"), filtrar(ROWS, $("#fq").value), false);
+  /* estado en vivo de cada persona */
+  function vivo(r) {
+    const ahora = new Date(r.ahora || Date.now()).getTime();
+    if (r.estado === "finalizado") {
+      const bloq = r.motivo === "salidas" || r.motivo === "tiempo";
+      return { fin: true, bloq, html: r.motivo === "salidas" ? `<span class="tag tag-bad">⛔ Bloqueado</span><div class="small muted">por 3 salidas</div>` : r.motivo === "tiempo" ? `<span class="tag tag-mid">⏱ Tiempo agotado</span><div class="small muted">se envió solo</div>` : `<span class="tag tag-ok">✔ Terminó</span>` };
+    }
+    if (r.qn === 0) return { html: `<span class="tag tag-mid">Habilitado · por iniciar</span>` };
+    const resta = (50 + (r.extra_min || 0)) * 60000 - (ahora - new Date(r.inicio).getTime());
+    const on = r.ping && ahora - new Date(r.ping).getTime() < 45000;
+    if (resta <= 0) return { bloq: true, vencido: true, html: `<span class="tag tag-bad">⏱ Tiempo vencido</span><div class="small muted">no llegó a enviar</div>` };
+    const mm = Math.floor(resta / 60000), ss = Math.floor(resta % 60000 / 1000);
+    return { curso: true, html: `<span class="vivo ${on ? "on" : ""}"><i></i>${on ? "Rindiendo" : "Sin señal / fuera"}</span><div class="small muted" style="white-space:nowrap">Quedan ${mm}:${String(ss).padStart(2, "0")}${r.extra_min ? ` (+${r.extra_min} min)` : ""}</div>` };
+  }
   function pintarTabla(tb, l, conFecha) {
-    tb.innerHTML = `<tr><th>#</th>${conFecha ? "<th>Fecha</th>" : ""}<th>Apellidos y nombres</th><th>DNI</th><th>Empresa</th><th>Cargo</th><th>Versión</th><th>Inicio – fin</th><th>Nota</th><th>Resultado</th><th>Salidas</th><th>Firma</th><th></th></tr>` +
+    tb.innerHTML = `<tr><th>#</th>${conFecha ? "<th>Fecha</th>" : ""}<th>Apellidos y nombres</th><th>DNI</th><th>Estado</th><th>Avance</th><th>Ver.</th><th>Inicio – fin</th><th>Nota</th><th>Salidas</th><th>Firma</th><th>Acciones</th></tr>` +
       (l.length ? l.map((r, i) => {
-        const fin = r.estado === "finalizado";
-        return `<tr><td>${i + 1}</td>${conFecha ? `<td>${fCorta(r.fecha)}</td>` : ""}<td><b>${esc(r.nombres)}</b>${r.intento > 1 ? ` <span class="tag tag-mid">Intento ${r.intento}</span>` : ""}</td><td>${esc(r.dni)}</td><td>${esc(r.empresa)}</td><td class="small">${esc(r.cargo || "")}</td><td><b>${VER[r.version]}</b></td>
-          <td class="small">${fHora(r.inicio).slice(0, 5)} – ${fin ? fHora(r.fin).slice(0, 5) : `<span class="tag tag-mid">en curso</span>`}</td><td><b>${fin ? r.correctas + "/20" : ""}</b></td>
-          <td>${fin ? (r.aprobado ? `<span class="tag tag-ok">Aprobado</span>` : `<span class="tag tag-bad">Desaprobado</span>`) : ""}</td><td>${fin ? r.salidas : ""}</td><td>${r.firmado ? "✔" : fin ? "<span class='muted'>pend.</span>" : ""}</td>
-          <td class="acts">${fin ? `<button data-a="pdf" data-id="${r.id}">⬇ PDF</button><button data-a="ver" data-id="${r.id}">Ver</button>` : ""}<button data-a="reini" data-id="${r.id}" title="Habilitar un nuevo intento">↺</button><button data-a="del" data-id="${r.id}" title="Eliminar">🗑</button></td></tr>`;
-      }).join("") : `<tr><td colspan="13" class="muted center" style="padding:20px">Sin resultados.</td></tr>`);
+        const fin = r.estado === "finalizado", v = vivo(r), resp = r.respondidas || 0;
+        const av = fin ? `<span class="small">${resp}/20 respondidas</span>` : `<div class="avance"><b>Pregunta ${r.pregunta || 1}/20</b><div class="small muted">${resp}/20 respondidas</div><div class="bar"><i style="width:${resp * 5}%"></i></div></div>`;
+        const sal = r.salidas || 0;
+        return `<tr class="${v.bloq ? "bloq" : ""}"><td>${i + 1}</td>${conFecha ? `<td>${fCorta(r.fecha)}</td>` : ""}<td><b>${esc(r.nombres)}</b>${r.intento > 1 ? ` <span class="tag tag-mid">Intento ${r.intento}</span>` : ""}${r.desbloqueos ? ` <span class="tag tag-n" title="Veces desbloqueado">🔓${r.desbloqueos}</span>` : ""}<div class="small muted">${esc(r.empresa)}${r.cargo ? " · " + esc(r.cargo) : ""}</div></td><td>${esc(r.dni)}</td>
+          <td>${v.html}</td><td>${av}</td><td><b>${VER[r.version] || "—"}</b></td>
+          <td class="small">${fHora(r.inicio).slice(0, 5)} – ${fin ? fHora(r.fin).slice(0, 5) : "…"}</td><td>${fin ? `<b>${r.correctas}/20</b><br>${r.aprobado ? `<span class="tag tag-ok">Aprobado</span>` : `<span class="tag tag-bad">Desaprob.</span>`}` : ""}</td><td><span class="sal s${Math.min(3, sal)}" title="Veces que salió de la pantalla del examen">${sal}/3</span></td><td>${r.firmado ? "✔" : fin ? "<span class='muted'>pend.</span>" : ""}</td>
+          <td class="acts">${v.curso ? `<button class="tmp" data-a="t5" data-id="${r.id}" title="Darle 5 minutos más">+5′</button><button class="tmp" data-a="t10" data-id="${r.id}" title="Darle 10 minutos más">+10′</button>` : ""}${fin || v.vencido ? `<button class="${v.bloq ? "unl" : ""}" data-a="unl" data-id="${r.id}" title="Desbloquear: reabrir el mismo examen con sus respuestas">${v.bloq ? "🔓 Desbloquear" : "🔓"}</button>` : ""}${fin ? `<button data-a="pdf" data-id="${r.id}" title="Descargar PDF">⬇ PDF</button><button data-a="ver" data-id="${r.id}" title="Ver respuestas">👁</button>` : ""}<button data-a="reini" data-id="${r.id}" title="Nuevo intento desde cero con otra versión">↺</button><button data-a="del" data-id="${r.id}" title="Eliminar">🗑</button></td></tr>`;
+      }).join("") : `<tr><td colspan="12" class="muted center" style="padding:20px">Aún nadie ha ingresado. Cuando escaneen el QR aparecerán aquí en vivo.</td></tr>`);
     $$("[data-a]", tb).forEach(b => b.onclick = () => accion(b.dataset.a, b.dataset.id, l.find(x => x.id === b.dataset.id)));
   }
+  function minutos(r) {
+    return new Promise(ok => {
+      const m = document.createElement("div"); m.className = "modal";
+      m.innerHTML = `<div class="box"><div class="big">🔓</div><h3>Desbloquear examen</h3><p class="muted">Se reabrirá el examen de <b>${esc(r.nombres)}</b> con las respuestas que ya marcó y sus salidas vuelven a 0. Su nota y firma anteriores se anulan hasta que lo envíe de nuevo.</p>
+        <p class="small"><b>¿Cuánto tiempo mínimo le deja para terminar?</b> (si aún le quedaba más, lo conserva)</p><div class="minsel"><button class="btn btn-line" data-m="10">10 min</button><button class="btn btn-gold" data-m="15">15 min</button><button class="btn btn-line" data-m="25">25 min</button></div>
+        <p class="small muted">Luego dígale que vuelva a escanear el QR e ingrese el mismo DNI.</p><div class="acts"><button class="btn btn-line" data-n>Cancelar</button></div></div>`;
+      document.body.appendChild(m); $("[data-n]", m).onclick = () => { m.remove(); ok(0); };
+      $$("[data-m]", m).forEach(b => b.onclick = () => { m.remove(); ok(+b.dataset.m); });
+    });
+  }
   async function accion(a, id, r) {
-    if (a === "pdf") return descargar([id], `Examen_${r.nombres.replace(/\s+/g, "_")}_${r.fecha}.pdf`);
-    if (a === "ver") return verExamen(id);
-    if (a === "reini" && await pregunta("Habilitar nuevo intento", `${r.nombres} podrá rendir el examen de nuevo con otra versión. El intento anterior queda en su historial.`)) { await A("ind_admin_accion", { p_accion: "reiniciar", p_id: id }); toast("Nuevo intento habilitado", "ok"); refrescar(); }
-    if (a === "del" && await pregunta("Eliminar examen", `Se eliminará el examen de ${r.nombres} con su firma. No se puede deshacer.`, true)) { await A("ind_admin_accion", { p_accion: "borrar", p_id: id }); refrescar(); }
+    try {
+      if (a === "pdf") return descargar([id], `Examen_${r.nombres.replace(/\s+/g, "_")}_${r.fecha}.pdf`);
+      if (a === "ver") return verExamen(id);
+      if (a === "t5" || a === "t10") { const n = a === "t5" ? 5 : 10; await A("ind_admin_control", { p_accion: "tiempo", p_id: id, p_valor: n }); toast(`+${n} min para ${r.nombres}. Le aparecerá en su celular en unos segundos.`, "ok"); return refrescar(); }
+      if (a === "unl") { const n = await minutos(r); if (!n) return; await A("ind_admin_control", { p_accion: "desbloquear", p_id: id, p_valor: n }); toast(`Examen desbloqueado. Que vuelva a escanear el QR con el DNI ${r.dni}.`, "ok"); return refrescar(); }
+      if (a === "reini" && await pregunta("Habilitar nuevo intento", `${r.nombres} rendirá un examen NUEVO desde cero, con otra versión y 50 minutos. El intento anterior queda en su historial. (Si solo quiere que continúe el mismo examen, use «Desbloquear».)`)) { await A("ind_admin_accion", { p_accion: "reiniciar", p_id: id }); toast("Nuevo intento habilitado", "ok"); refrescar(); }
+      if (a === "del" && await pregunta("Eliminar examen", `Se eliminará el examen de ${r.nombres} con su firma. No se puede deshacer.`, true)) { await A("ind_admin_accion", { p_accion: "borrar", p_id: id }); refrescar(); }
+    } catch (e) { toast(e.message, "err"); }
   }
   const refrescar = () => $("#t-detalle").classList.contains("hide") ? buscar() : cargarRend();
 
@@ -128,20 +159,27 @@
       <div class="qbox">${qrSVG(urlExamen(EACT), Math.min(420, innerHeight - 300))}</div><div style="font-size:18px">Escanee con la cámara de su celular</div><div class="small" style="color:#8d8a83;margin-top:6px">${esc(urlExamen(EACT))}</div>
       <div class="row noprint" style="margin-top:18px"><button class="btn btn-gold" data-p>🖨 Imprimir</button><button class="btn btn-line" data-d>⬇ Descargar QR</button><button class="btn btn-line" data-x>Cerrar</button></div>`;
     document.body.appendChild(d);
-    $("[data-x]", d).onclick = () => d.remove(); $("[data-d]", d).onclick = descargarQR;
+    $("[data-x]", d).onclick = () => d.remove(); $("[data-d]", d).onclick = () => descargarQR();
     $("[data-p]", d).onclick = () => { document.body.classList.add("qrp"); window.print(); setTimeout(() => document.body.classList.remove("qrp"), 500); };
   }
-  async function descargarQR() {
+  function copiar(t) {
+    const ok = () => toast("Enlace copiado", "ok");
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(ok).catch(() => prompt("Copie el enlace:", t));
+    prompt("Copie el enlace:", t);
+  }
+  async function descargarQR(fijo) {
+    const url = fijo ? baseURL() : urlExamen(EACT);
     const W = 1240, H = 1754, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
     x.fillStyle = "#1a1917"; x.fillRect(0, 0, W, H);
     const logo = new Image(); logo.src = "assets/img/logo-hochschild-blanco.png"; await logo.decode().catch(() => {});
     if (logo.width) x.drawImage(logo, (W - 300) / 2, 70, 300, 300 * logo.height / logo.width);
     x.textAlign = "center"; x.fillStyle = "#fff"; x.font = "bold 76px Arial"; x.fillText("EVALUACIÓN DE", W / 2, 350); x.fillStyle = "#c39531"; x.fillText("INDUCCIÓN ESPECÍFICA", W / 2, 440);
-    x.fillStyle = "#d8d2c4"; x.font = "36px Arial"; x.fillText(`${fFecha(EACT.fecha)} · ${EACT.codigo}`, W / 2, 510);
-    const q = new Image(); q.src = qrPNG(urlExamen(EACT), 860); await q.decode(); x.drawImage(q, (W - 860) / 2, 570, 860, 860);
+    x.fillStyle = "#d8d2c4"; x.font = "36px Arial"; x.fillText(fijo ? "Abre siempre el examen del día" : `${fFecha(EACT.fecha)} · ${EACT.codigo}`, W / 2, 510);
+    const q = new Image(); q.src = qrPNG(url, 860); await q.decode(); x.drawImage(q, (W - 860) / 2, 570, 860, 860);
     x.fillStyle = "#fff"; x.font = "36px Arial"; x.fillText("Escanee con la cámara de su celular", W / 2, 1510);
     x.fillStyle = "#c39531"; x.fillText("20 preguntas · 50 minutos · aprueba con 15", W / 2, 1570);
-    const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = `QR_Examen_${EACT.fecha}.png`; a.click();
+    x.fillStyle = "#8d8a83"; x.font = "28px Arial"; x.fillText(url.replace(/^https?:\/\//, ""), W / 2, 1650);
+    const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = fijo ? "QR_Examen_FIJO.png" : `QR_Examen_${EACT.fecha}.png`; a.click();
   }
   $("#bVers").onclick = () => {
     const vs = Array.from({ length: CFG.versiones }, (_, v) => armarVersion(EACT.id, EACT.banco, v));

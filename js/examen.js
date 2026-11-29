@@ -57,11 +57,21 @@
       if (d.estado === "finalizado") { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); return irResultado(d); }
       P = armarVersion(EXA.id, EXA.banco, d.version, d.qids);
       let prev = null; try { prev = JSON.parse(localStorage.getItem(KEY())); } catch (e) {}
-      st = prev && prev.r && prev.r.length === P.length ? prev : { r: P.map(() => []), f: P.map(() => false), i: 0, salidas: 0 };
-      const reanuda = new Date(d.inicio).getTime() < Date.now() - offset - 15000;
-      if (reanuda && prev) st.salidas++;
+      const desb = d.desbloqueos || 0;
+      if (prev && prev.r && prev.r.length === P.length) st = prev;
+      else {
+        // otro celular o sin datos locales: se recuperan las respuestas guardadas en el servidor
+        const b = Array.isArray(d.borrador) && d.borrador.length === P.length ? d.borrador : null;
+        st = { r: P.map((q, i) => b ? desdeMascara(b[i] || 0, q.perm) : []), f: P.map(() => false), i: Math.max(0, Math.min(P.length - 1, (d.pregunta || 1) - 1)), salidas: d.salidas || 0, d: desb > 0 ? -1 : 0 };
+      }
+      const habilitado = (st.d || 0) !== desb;            // el evaluador lo desbloqueó
+      if (habilitado) { st.salidas = d.salidas || 0; st.d = desb; }
+      else st.salidas = Math.max(st.salidas || 0, d.salidas || 0);
+      const reanuda = !habilitado && prev && new Date(d.inicio).getTime() < Date.now() - offset - 15000;
+      if (reanuda) st.salidas++;
       guardar(); empezar();
-      if (reanuda) alerta("🔄", "Examen reanudado", `Su tiempo siguió corriendo desde las ${fHora(d.inicio).slice(0, 5)}. Salidas registradas: <b>${st.salidas} de ${CFG.maxSalidas}</b>.`);
+      if (habilitado) alerta("✅", "Examen habilitado", `El evaluador habilitó su examen. Continúe donde se quedó; sus respuestas se conservaron.`);
+      else if (reanuda) { reportar(true); if (st.salidas >= CFG.maxSalidas) return enviar("salidas"); alerta("🔄", "Examen reanudado", `Su tiempo siguió corriendo desde las ${fHora(d.inicio).slice(0, 5)}. Salidas registradas: <b>${st.salidas} de ${CFG.maxSalidas}</b>.`); }
     } catch (er) { $("#fMsg").textContent = er.message; b.disabled = false; b.textContent = "▶ Iniciar examen"; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
   };
 
@@ -73,8 +83,25 @@
     $("#wm").innerHTML = Array(40).fill(`${esc(R.nombres)} · ${esc(R.dni)} · ${fCorta(EXA.fecha)} &nbsp;&nbsp;&nbsp; `.repeat(6)).join("<br>");
     history.pushState({ ex: 1 }, ""); history.pushState({ ex: 1 }, "");
     pintar(); tick = setInterval(reloj, 500); reloj();
+    clearInterval(latido); latido = setInterval(() => reportar(true), 20000); reportar(true);
   }
-  const restante = () => CFG.minutos * 60000 - (Date.now() - offset - new Date(R.inicio).getTime());
+  const restante = () => (CFG.minutos + (R.extra_min || 0)) * 60000 - (Date.now() - offset - new Date(R.inicio).getTime());
+  /* progreso en vivo para el panel del evaluador */
+  let latido = null, repT = null, repEnCurso = false;
+  function reportar(ya) {
+    clearTimeout(repT);
+    if (!ya) { repT = setTimeout(() => reportar(true), 1500); return; }
+    if (!activo || enviando || repEnCurso) return; repEnCurso = true;
+    rpc("ind_progreso", { p_id: R.id, p_dni: dni, p_pregunta: st.i + 1, p_borrador: P.map((q, i) => mascara(st.r[i], q.perm)), p_salidas: st.salidas })
+      .then(x => {
+        if (!x || !activo) return;
+        if ((x.extra_min || 0) > (R.extra_min || 0)) toast(`El evaluador le dio ${x.extra_min - (R.extra_min || 0)} min adicionales`, "ok");
+        R.extra_min = x.extra_min || 0;
+        offset = Date.now() - new Date(x.ahora).getTime();
+        if (x.estado === "finalizado") { activo = false; clearInterval(tick); clearInterval(latido); try { localStorage.removeItem(KEY()); } catch (e) {}
+          rpc("ind_iniciar", { p_examen: EXA.id, p_dni: dni, p_nombres: R.nombres, p_empresa: R.empresa, p_cargo: R.cargo || "", p_version: 0, p_qids: [] }).then(irResultado); }
+      }).catch(() => {}).finally(() => repEnCurso = false);
+  }
   function reloj() {
     const ms = restante(), t = $("#timer");
     if (ms <= 0) { t.textContent = "00:00"; if (!enviando) enviar("tiempo"); return; }
@@ -88,7 +115,7 @@
     $("#qTxt").textContent = q.t.replace(" (Marque todas las correctas)", "");
     $("#qMulti").classList.toggle("hide", !q.m);
     $("#qOpts").innerHTML = q.o.map((o, k) => `<button class="opt ${st.r[i].includes(k) ? "sel" : ""} ${q.m ? "chk" : ""}" data-k="${k}"><span class="lt">${q.m ? (st.r[i].includes(k) ? "✓" : "") : LETRA[k]}</span><span>${q.m ? `<b>${LETRA[k]}.</b> ` : ""}${esc(o)}</span></button>`).join("");
-    $$(".opt").forEach(b => b.onclick = () => { const k = +b.dataset.k; if (q.m) { const a = st.r[i]; st.r[i] = a.includes(k) ? a.filter(x => x !== k) : [...a, k].sort(); } else st.r[i] = [k]; guardar(); pintar(); });
+    $$(".opt").forEach(b => b.onclick = () => { const k = +b.dataset.k; if (q.m) { const a = st.r[i]; st.r[i] = a.includes(k) ? a.filter(x => x !== k) : [...a, k].sort(); } else st.r[i] = [k]; guardar(); pintar(); reportar(); });
     const n = st.r.filter(x => x.length).length;
     $("#qCont").textContent = `${n}/${P.length} respondidas`;
     $("#progBar").style.width = (n * 100 / P.length) + "%";
@@ -98,7 +125,7 @@
     $("#bNext").textContent = ult ? "Finalizar ✓" : "Siguiente ›"; $("#bNext").className = "btn grow " + (ult ? "btn-ok" : "btn-gold");
     const c = $("#qCard"); c.style.animation = "none"; c.offsetHeight; c.style.animation = "";
   }
-  const ir = i => { st.i = Math.max(0, Math.min(P.length - 1, i)); guardar(); pintar(); window.scrollTo(0, 0); };
+  const ir = i => { st.i = Math.max(0, Math.min(P.length - 1, i)); guardar(); pintar(); reportar(); window.scrollTo(0, 0); };
   $("#bPrev").onclick = () => ir(st.i - 1);
   $("#bNext").onclick = () => st.i === P.length - 1 ? panel(true) : ir(st.i + 1);
   $("#bFlag").onclick = () => { st.f[st.i] = !st.f[st.i]; guardar(); pintar(); };
@@ -123,7 +150,7 @@
     document.body.appendChild(m); $("[data-n]", m).onclick = () => m.remove(); $("[data-s]", m).onclick = () => { m.remove(); enviar("manual"); };
   }
   async function enviar(motivo) {
-    if (enviando) return; enviando = true; activo = false; clearInterval(tick);
+    if (enviando) return; enviando = true; activo = false; clearInterval(tick); clearInterval(latido); clearTimeout(repT);
     const m = document.createElement("div"); m.className = "modal";
     m.innerHTML = `<div class="box"><span class="spin" style="width:44px;height:44px;border-width:5px"></span><h3>${motivo === "tiempo" ? "Se acabó el tiempo" : motivo === "salidas" ? "Examen enviado por salidas" : "Enviando examen…"}</h3><p class="muted">Calificando, no cierre la página.</p></div>`;
     document.body.appendChild(m);
@@ -150,6 +177,7 @@
     if (!activo || enviando) return; const now = Date.now(); if (now - ult < 2500) return; ult = now;
     st.salidas++; guardar();
     if (st.salidas >= CFG.maxSalidas) return enviar("salidas");
+    reportar(true);
     alerta("⚠️", "Salió del examen", `Se registró una salida (<b>${st.salidas} de ${CFG.maxSalidas}</b>). Si llega a ${CFG.maxSalidas}, su examen se enviará automáticamente.`, true);
   }
   document.addEventListener("visibilitychange", () => { if (document.hidden) salida(); });
