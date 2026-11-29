@@ -260,180 +260,180 @@ window.BANCO_V1 = {
 {
 "id": "C01",
 "c": "C",
-"t": "Va a soldar y cerca hay trapos con aceite, pintura y madera. ¿Qué debe hacer antes de empezar?",
+"t": "Antes de soldar, ¿qué se hace con los trapos con aceite o la madera que hay cerca?",
 "o": [
-"Colocar el extintor al costado y empezar",
-"Retirar ese material o cubrirlo con biombos o mantas ignífugas",
-"Mojar el piso con agua y empezar",
-"Avisar a los compañeros y comenzar con cuidado"
+"Se dejan donde están",
+"Se retiran o se cubren con mantas ignífugas",
+"Se mojan con gasolina",
+"Se amontonan junto a la soldadura"
 ],
 "m": 0
 },
 {
 "id": "C02",
 "c": "C",
-"t": "En un trabajo en caliente, ¿dónde debe ubicarse el extintor de 6 kg?",
+"t": "En un trabajo en caliente, ¿dónde se coloca el extintor?",
 "o": [
-"A 2 m como máximo, del lado hacia donde el viento lleva el humo y las chispas",
-"A 2 m como máximo, en un punto opuesto al sentido de la dirección del viento (a favor del viento)",
-"A 5 m como mínimo para que no se dañe",
-"Dentro de la camioneta más cercana"
+"A 2 m como máximo y a favor del viento",
+"Guardado en el almacén",
+"A 50 m del trabajo",
+"No se necesita extintor"
 ],
 "m": 0
 },
 {
 "id": "C03",
 "c": "C",
-"t": "En un trabajo en caliente, ¿cuál es la función del vigía (observador de fuego)?",
+"t": "En un trabajo en caliente, ¿qué hace el vigía de fuego?",
 "o": [
-"Supervisar la calidad de la soldadura",
-"Observar el área para detectar y apagar a tiempo cualquier inicio de fuego",
-"Sujetar la pieza mientras se suelda",
-"Llenar el PETAR mientras el soldador trabaja"
+"Vigila que no se inicie un fuego y lo apaga a tiempo",
+"Suelda junto con el soldador",
+"Se va a almorzar",
+"Revisa su celular"
 ],
 "m": 0
 },
 {
 "id": "C04",
 "c": "C",
-"t": "Según el estándar, un trabajo en caliente fuera del taller NO debe iniciar si:",
+"t": "Si no está el vigía de fuego, el trabajo en caliente:",
 "o": [
-"Es de noche",
-"No se encuentra el ayudante que cumple la función de vigía",
-"El supervisor de seguridad no está presente todo el tiempo",
-"El soldador tiene menos de un año en la empresa"
+"Puede empezar igual",
+"No debe iniciar",
+"Se hace más rápido",
+"Lo hace el vigía después"
 ],
 "m": 0
 },
 {
 "id": "C05",
 "c": "C",
-"t": "Según el estándar, se considera trabajo en altura cuando se trabaja a más de:",
+"t": "Se considera trabajo en altura a partir de:",
 "o": [
-"0.50 m",
 "1.80 m",
-"3.00 m",
-"5.00 m"
+"10 m",
+"20 m",
+"50 m"
 ],
 "m": 0
 },
 {
 "id": "C06",
 "c": "C",
-"t": "¿Dónde se debe enganchar la línea de vida del arnés?",
+"t": "¿Dónde se engancha la línea de vida del arnés?",
 "o": [
-"A la baranda de una escalera portátil",
-"A un punto de anclaje resistente ubicado por encima del trabajador",
-"A una tubería o cable eléctrico cercano",
-"A la altura de la cintura, en cualquier estructura firme"
+"En un cable eléctrico",
+"En un punto de anclaje resistente, por encima del trabajador",
+"En el pasamanos de una escalera portátil",
+"En el cinturón de un compañero"
 ],
 "m": 0
 },
 {
 "id": "C07",
 "c": "C",
-"t": "Un arnés detuvo la caída de un trabajador y aparentemente quedó bien. ¿Qué se hace con él?",
+"t": "Si un arnés ya detuvo una caída, ¿qué se hace con él?",
 "o": [
-"Se sigue usando si no se ve roto",
-"Se inspecciona y, si las costuras están bien, se vuelve a usar",
+"Se sigue usando",
+"Se presta a otro trabajador",
 "Se da de baja y ya no se usa",
-"Se usa solo para trabajos cortos"
+"Se lava y se vuelve a usar"
 ],
 "m": 0
 },
 {
 "id": "C08",
 "c": "C",
-"t": "Un trabajador que usa arnés para trabajar en altura:",
+"t": "En un trabajo en altura con arnés, el trabajador:",
 "o": [
-"Puede trabajar solo si tiene experiencia",
 "Nunca debe trabajar solo",
-"Puede trabajar solo si la tarea dura menos de 10 minutos",
-"Puede trabajar solo si lleva radio"
+"Siempre trabaja solo",
+"Trabaja sin arnés si es rápido",
+"Desengancha el arnés para moverse"
 ],
 "m": 0
 },
 {
 "id": "C09",
 "c": "C",
-"t": "Antes de ingresar a un espacio confinado (tanque, chimenea, buzón), ¿qué se debe hacer?",
+"t": "Antes de entrar a un espacio confinado (tanque, buzón), ¿qué se hace?",
 "o": [
-"Ventilar 5 minutos e ingresar",
-"Ingresar con respirador de media cara",
-"Medir los gases y contar con PETAR y un vigía en el exterior",
-"Ingresar acompañado de dos compañeros"
+"Se entra de inmediato",
+"Se miden los gases, se tiene PETAR y un vigía afuera",
+"Se entra sin avisar a nadie",
+"Se entra con una vela para ver"
 ],
 "m": 0
 },
 {
 "id": "C10",
 "c": "C",
-"t": "Un compañero se desmaya dentro de un espacio confinado. ¿Qué hace el vigía?",
+"t": "Si un compañero se desmaya dentro de un espacio confinado, el vigía:",
 "o": [
-"Ingresa con un respirador de media cara para sacarlo",
-"Da la alarma y activa el rescate, sin ingresar",
-"Pide a otro trabajador que ingrese mientras él vigila",
-"Espera unos minutos a que se recupere"
+"Entra corriendo a sacarlo",
+"Da la alarma y pide el rescate, sin entrar",
+"Se retira del lugar",
+"Espera a que despierte"
 ],
 "m": 0
 },
 {
 "id": "C11",
 "c": "C",
-"t": "En un espacio confinado con POCO OXÍGENO, ¿sirve un respirador de media cara con filtros?",
+"t": "Si en un espacio confinado hay POCO OXÍGENO, se debe:",
 "o": [
-"Sí, si tiene filtros para gases",
-"Sí, si el ingreso dura menos de 20 minutos",
-"No, está prohibido en esa condición",
-"Sí, si además se ventila el espacio"
+"Entrar con respirador de media cara",
+"Entrar rápido",
+"No entrar con respirador de filtros; se usa equipo con aire",
+"Entrar aguantando la respiración"
 ],
 "m": 0
 },
 {
 "id": "C12",
 "c": "C",
-"t": "¿Para qué sirve colocar un candado y una tarjeta de bloqueo en un equipo?",
+"t": "¿Para qué se coloca candado y tarjeta de bloqueo en un equipo?",
 "o": [
 "Para que nadie lo encienda mientras se le hace mantenimiento",
-"Para indicar que el equipo quedará inoperativo hasta fin de mes",
-"Para que solo el supervisor pueda encenderlo",
-"Para identificar al dueño del equipo"
+"Para que no lo roben",
+"Para decorarlo",
+"Para venderlo"
 ],
 "m": 0
 },
 {
 "id": "C13",
 "c": "C",
-"t": "Después de bloquear un equipo y liberar sus energías, ¿qué se hace antes de empezar a trabajar?",
+"t": "Después de bloquear un equipo, antes de trabajar se debe:",
 "o": [
-"Se retira la tarjeta para que no estorbe",
-"Se verifica que el equipo no funcione (no arranque)",
-"Se retira el candado un momento para probar el equipo",
-"Se avisa por radio y se empieza"
+"Quitar el candado",
+"Verificar que el equipo no arranque",
+"Encenderlo para probar",
+"Retirar la tarjeta"
 ],
 "m": 0
 },
 {
 "id": "C14",
 "c": "C",
-"t": "Un equipo tiene colocada una tarjeta de «FUERA DE SERVICIO». Esto significa que:",
+"t": "Un equipo con tarjeta «FUERA DE SERVICIO»:",
 "o": [
-"Puede usarse con cuidado",
-"No es seguro operarlo o está en mantenimiento, y no debe usarse",
-"Solo puede usarlo el supervisor",
-"Solo puede usarlo el mecánico que colocó la tarjeta"
+"Se puede usar con cuidado",
+"No se debe usar",
+"Se usa solo de noche",
+"Se usa si es urgente"
 ],
 "m": 0
 },
 {
 "id": "C15",
 "c": "C",
-"t": "Durante un izaje con grúa, ¿dónde NUNCA debe ubicarse una persona?",
+"t": "Durante un izaje con grúa, nunca se debe estar:",
 "o": [
 "Fuera del área delimitada",
-"Detrás de la barrera de seguridad",
 "Debajo de la carga suspendida",
-"Junto al rigger, a distancia segura"
+"Detrás de la barrera",
+"Lejos de la grúa"
 ],
 "m": 0
 },
@@ -442,82 +442,82 @@ window.BANCO_V1 = {
 "c": "C",
 "t": "Durante un izaje, ¿quién da las señales al operador de la grúa?",
 "o": [
-"Cualquier trabajador que esté cerca",
+"Cualquier persona",
 "Solo el rigger o señalero designado",
-"El supervisor de la maniobra, por radio o a viva voz",
-"El conductor de la camioneta de apoyo"
+"El conductor de otro vehículo",
+"Nadie, el operador decide"
 ],
 "m": 0
 },
 {
 "id": "C17",
 "c": "C",
-"t": "Si durante un izaje empieza a soplar viento muy fuerte, ¿qué se debe hacer?",
+"t": "Si durante un izaje hay viento muy fuerte, se debe:",
 "o": [
-"Terminar el izaje lo más rápido posible",
+"Seguir trabajando",
 "Suspender la maniobra",
-"Subir más la carga para que no golpee",
-"Continuar si la carga es liviana"
+"Subir la carga más rápido",
+"Hacer el izaje con más personas debajo"
 ],
 "m": 0
 },
 {
 "id": "C18",
 "c": "C",
-"t": "¿Qué peldaños de una escalera portátil NUNCA se usan para pararse?",
+"t": "En una escalera portátil, ¿en qué peldaños NO se debe parar?",
 "o": [
-"El primero y el segundo",
-"Los del medio",
-"El penúltimo y el último",
-"Ninguno, se pueden usar todos"
+"En los dos primeros",
+"En los del medio",
+"En los dos últimos (los de arriba)",
+"Se puede parar en todos"
 ],
 "m": 0
 },
 {
 "id": "C19",
 "c": "C",
-"t": "Si un andamio se va a armar sobre tierra o fango, ¿qué se debe hacer?",
+"t": "Si un andamio se arma sobre tierra o fango, se debe:",
 "o": [
-"Armarlo directamente, la tierra lo sostiene",
-"Colocar tacos de madera firme debajo de cada pie para que no se hunda",
-"Apoyarlo sobre ladrillos sueltos",
-"Armarlo solo hasta la mitad de su altura"
+"Colocar tacos de madera firme bajo cada pie",
+"Apoyarlo sobre piedras sueltas",
+"Armarlo así nomás",
+"Amarrarlo a un poste de luz"
 ],
 "m": 0
 },
 {
 "id": "C20",
 "c": "C",
-"t": "¿Quién puede realizar trabajos en las instalaciones eléctricas de la unidad?",
+"t": "¿Quién puede trabajar en las instalaciones eléctricas?",
 "o": [
-"Cualquier trabajador con guantes",
-"El operador del equipo",
+"Cualquier trabajador",
 "Solo un electricista capacitado y autorizado",
-"Cualquiera, si el voltaje es bajo"
+"El vigía",
+"El conductor"
 ],
 "m": 0
 },
 {
 "id": "C21",
 "c": "C",
-"t": "Se «bajó» (se disparó) un interruptor diferencial del tablero. ¿Qué debe hacer?",
+"t": "Si se dispara (se baja) un interruptor del tablero eléctrico, usted:",
 "o": [
-"Subirlo de nuevo varias veces hasta que quede",
-"Puentear el interruptor",
-"No manipular el tablero y esperar al electricista",
-"Cambiar el cable usted mismo"
+"Lo sube muchas veces",
+"Lo puentea con un cable",
+"No lo manipula y avisa al electricista",
+"Abre el tablero para revisar"
 ],
 "m": 0
 },
 {
 "id": "C22",
 "c": "C",
-"t": "Encuentra un envase con un líquido que NO tiene etiqueta. ¿Qué debe hacer?",
+"t": "Encuentra un envase con líquido SIN etiqueta. ¿Qué hace?",
 "o": [
-"Olerlo para saber qué es",
-"Usarlo si parece agua",
-"No usarlo ni manipularlo y reportarlo",
-"Vaciarlo en el desagüe"
+"Lo huele para saber qué es",
+"Lo usa si parece agua",
+"No lo usa y lo reporta",
+"Lo bota al desagüe"
 ],
 "m": 0
 },
