@@ -28,14 +28,21 @@
     try {
       EXA = await rpc("ind_examen", { p_codigo: qs.get("e") || null });
       if (!EXA && qs.get("e")) EXA = await rpc("ind_examen", { p_codigo: null });
-      if (!EXA) { box.innerHTML = `<div class="center" style="padding:10px"><div style="font-size:40px">📅</div><h3 style="font-size:22px;margin:6px 0">No hay examen programado para hoy</h3><p class="muted small">El examen solo se habilita el día en que Seguridad Industrial lo genera. Consulte con el evaluador.</p></div>`; return; }
+      if (!EXA) {
+        // sin examen hoy: igual se muestra el formulario por si el evaluador le habilitó una recuperación
+        box.innerHTML = `<div class="center" style="padding:6px"><div style="font-size:34px">📅</div><h3 style="font-size:20px;margin:4px 0">No hay examen programado para hoy</h3><p class="muted small">Si el evaluador le habilitó una <b>recuperación</b>, ingrese sus datos con su mismo DNI y presione Iniciar.</p></div>`;
+        $("#fFecha").textContent = "Recuperación"; $("#fDatos").classList.remove("hide"); prellenar(null); return;
+      }
       box.innerHTML = `<span class="lbl">Examen de hoy</span><b style="font-size:17px">${esc(EXA.titulo)}</b><div class="muted small">${fFecha(EXA.fecha)} · Código ${esc(EXA.codigo)}</div>${EXA.estado === "cerrado" ? `<div class="small" style="margin-top:8px;color:#b23b12"><b>🔒 Examen cerrado.</b> Solo pueden continuar quienes ya lo empezaron hoy (ingrese con su mismo DNI).</div>` : ""}`;
       $("#fFecha").textContent = fFecha(EXA.fecha);
       $("#fDatos").classList.remove("hide");
-      try { const g = JSON.parse(localStorage.getItem("evi_datos") || "null"); if (g && g.f === EXA.fecha) { $("#fNom").value = g.n; $("#fDni").value = g.d; $("#fEmp").value = g.e; $("#fCar").value = g.c || ""; } } catch (e) {}
+      prellenar(EXA.fecha);
     } catch (e) { box.innerHTML = `<div class="center"><p>${esc(e.message)}</p><button class="btn btn-gold" onclick="location.reload()">Reintentar</button></div>`; }
   })();
 
+  function prellenar(fecha) {
+    try { const g = JSON.parse(localStorage.getItem("evi_datos") || "null"); if (g && (!fecha || g.f === fecha)) { $("#fNom").value = g.n; $("#fDni").value = g.d; $("#fEmp").value = g.e; $("#fCar").value = g.c || ""; } } catch (e) {}
+  }
   const val = () => {
     $("#fDni").value = $("#fDni").value.replace(/\D/g, "");
     const ok = $("#fNom").value.trim().length >= 5 && $("#fDni").value.length >= 8 && $("#fEmp").value.trim().length >= 2 && $("#acepto").checked;
@@ -50,8 +57,15 @@
     try { await document.documentElement.requestFullscreen?.({ navigationUI: "hide" }); } catch (e) {}
     try {
       dni = $("#fDni").value;
-      const v = Math.floor(Math.random() * CFG.versiones);
-      const d = await rpc("ind_iniciar", { p_examen: EXA.id, p_dni: dni, p_nombres: $("#fNom").value, p_empresa: $("#fEmp").value, p_cargo: $("#fCar").value, p_version: v, p_qids: qidsVersion(EXA.id, EXA.banco, v) });
+      let d;
+      // 1) ¿tiene una recuperación habilitada de otro día? tiene prioridad
+      const pen = await rpc("ind_pendiente", { p_dni: dni });
+      if (pen && pen.examen) { EXA = pen.examen; d = pen.r; }
+      else {
+        if (!EXA) throw new Error("No hay examen hoy y no tiene una recuperación habilitada con ese DNI. Consulte con el evaluador.");
+        const v = Math.floor(Math.random() * CFG.versiones);
+        d = await rpc("ind_iniciar", { p_examen: EXA.id, p_dni: dni, p_nombres: $("#fNom").value, p_empresa: $("#fEmp").value, p_cargo: $("#fCar").value, p_version: v, p_qids: qidsVersion(EXA.id, EXA.banco, v) });
+      }
       try { localStorage.setItem("evi_datos", JSON.stringify({ f: EXA.fecha, n: $("#fNom").value, d: dni, e: $("#fEmp").value, c: $("#fCar").value })); } catch (e) {}
       R = d; offset = Date.now() - new Date(d.ahora).getTime();
       if (d.estado === "finalizado") { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); return irResultado(d); }
@@ -71,7 +85,7 @@
       if (reanuda) st.salidas++;
       guardar(); empezar();
       if (habilitado) alerta("✅", "Examen habilitado", `El evaluador habilitó su examen. Continúe donde se quedó; sus respuestas se conservaron.`);
-      else if (!prev && d.intento > 1) alerta("📝", "Examen de recuperación", `Es el <b>mismo examen</b> que rindió antes, con las respuestas en blanco. Tiene <b>${d.duracion || CFG.minutos} minutos</b>. Lea con calma cada pregunta.`);
+      else if (!prev && d.intento > 1) alerta("📝", "Examen de recuperación", `Es el <b>mismo examen</b> que rindió el ${fFecha(EXA.fecha)}, con las respuestas en blanco. Tiene <b>${d.duracion || CFG.minutos} minutos</b>. Lea con calma cada pregunta.`);
       else if (reanuda) { reportar(true); if (st.salidas >= CFG.maxSalidas) return enviar("salidas"); alerta("🔄", "Examen reanudado", `Su tiempo siguió corriendo desde las ${fHora(d.inicio).slice(0, 5)}. Salidas registradas: <b>${st.salidas} de ${CFG.maxSalidas}</b>.`); }
     } catch (er) { $("#fMsg").textContent = er.message; b.disabled = false; b.textContent = "▶ Iniciar examen"; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
   };
