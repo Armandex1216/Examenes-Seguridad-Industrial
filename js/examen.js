@@ -210,6 +210,7 @@
     requestAnimationFrame(() => setTimeout(() => $("#arc").style.strokeDashoffset = C * (1 - pct / 100), 60));
     $("#rVer").className = "verdict " + (d.aprobado ? "ok" : "bad"); $("#rVer").textContent = d.aprobado ? "¡APROBADO!" : "DESAPROBADO";
     $("#rDet").textContent = d.aprobado ? "Superó la nota mínima de 15 de 20. Firme su examen." : "No alcanzó la nota mínima de 15. Firme su examen y comuníquese con el evaluador.";
+    if (d.puntaje != null && +d.puntaje !== d.correctas) $("#rDet").textContent = `Puntaje ${fmtPts(+d.puntaje)} (incluye puntos parciales en preguntas de varias alternativas) → nota ${d.correctas}. ` + $("#rDet").textContent;
     if (d.motivo === "cerrado" || d.motivo === "evaluador") $("#rDet").textContent = "El evaluador cerró su examen y se envió con las respuestas que marcó hasta ese momento. " + $("#rDet").textContent;
     if (d.firmado) okFirma(d.codigo); else { $("#firmaCard").classList.remove("hide"); $("#firmadoCard").classList.add("hide"); setTimeout(initFirma, 60); }
   }

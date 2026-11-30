@@ -4,7 +4,16 @@ window.CFG = {
   key: "sb_publishable_PSNPWJlTzF7kDVbE34tnyw_bY059IwG",
   minutos: 45, total: 20, aprobar: 15, versiones: 10, maxSalidas: 3
 };
-const BANCOS = { v1: window.BANCO_V1 };
+const BANCOS = { v1: window.BANCO_V1, v2: window.BANCO_V2 };
+/* Puntaje de una pregunta (igual que el servidor): 1 si es exacta; en las de varias alternativas,
+   fracción de correctas marcadas menos fracción de incorrectas marcadas (mínimo 0). */
+const bits = x => { let c = 0; while (x) { c += x & 1; x >>= 1; } return c; };
+function credito(k, n, r) {
+  r = r || 0; if (r === k) return 1; const C = bits(k); if (!r || C <= 1) return 0;
+  const malas = bits(r & ~k & ((1 << n) - 1));
+  return Math.max(0, bits(r & k) / C - (n > C ? malas / (n - C) : 0));
+}
+const fmtPts = x => (Math.round(x * 100) / 100).toString().replace(".", ",");
 
 const MSG = {
   EXAMEN_CERRADO: "El examen de hoy ya fue cerrado por el evaluador. Solo pueden ingresar quienes ya lo habían empezado.",

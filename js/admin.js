@@ -1,8 +1,8 @@
 /* Panel de administración · Inducción Específica */
 (function () {
-  let PIN = "", CORREO = "", EXS = [], EACT = null, ROWS = [], refT = null, CLAVE = null;
+  let PIN = "", CORREO = "", EXS = [], EACT = null, ROWS = [], refT = null, CLAVES = {};
   try { const g = JSON.parse(localStorage.getItem("evses") || "null"); if (g && new Date(g.expira) > new Date()) { PIN = g.token; CORREO = g.email; } } catch (e) {}
-  const B = BANCO_V1, CAT = B.cat;
+  const B = BANCO_V2, CAT = B.cat;   // banco vigente para exámenes nuevos
   const A = async (fn, args = {}) => { try { return await rpc(fn, { p_pin: PIN, ...args }); } catch (e) { if (e.code === "PIN_INCORRECTO") { salir(); } throw e; } };
   function salir() { try { localStorage.removeItem("evses"); } catch (e) {} PIN = ""; $("#app").classList.add("hide"); $("#login").classList.remove("hide"); }
 
@@ -98,7 +98,7 @@
         const av = r.pendiente ? `<span class="muted small">—</span>` : fin ? `<span class="small">${resp}/20 respondidas</span>` : `<div class="avance"><b>Pregunta ${r.pregunta || 1}/20</b><div class="small muted">${resp}/20 respondidas</div><div class="bar"><i style="width:${resp * 5}%"></i></div></div>`;
         const sal = r.salidas || 0;
         return `<tr class="${v.bloq ? "bloq" : ""}"><td>${i + 1}</td>${conFecha ? `<td>${fCorta(r.fecha)}</td>` : ""}<td><b>${esc(r.nombres)}</b>${r.intento > 1 ? ` <span class="tag tag-mid">Intento ${r.intento}</span>` : ""}${r.desbloqueos ? ` <span class="tag tag-n" title="Veces desbloqueado">🔓${r.desbloqueos}</span>` : ""}<div class="small muted">${esc(r.empresa)}${r.cargo ? " · " + esc(r.cargo) : ""}</div></td><td>${esc(r.dni)}<div class="small muted">Versión ${VER[r.version] || "—"}</div></td>
-          <td>${v.html}</td><td>${av}</td>          <td class="small">${r.pendiente ? "—" : fHora(r.inicio).slice(0, 5)} – ${fin ? fHora(r.fin).slice(0, 5) : "…"}</td><td>${fin ? `<b>${r.correctas}/20</b><br>${r.aprobado ? `<span class="tag tag-ok">Aprobado</span>` : `<span class="tag tag-bad">Desaprob.</span>`}<div class="small ${r.firmado ? "" : "muted"}">${r.firmado ? "✔ Firmado" : "Sin firma"}</div>` : ""}</td><td><span class="sal s${Math.min(3, sal)}" title="Veces que salió de la pantalla del examen">${sal}/3</span></td>
+          <td>${v.html}</td><td>${av}</td>          <td class="small">${r.pendiente ? "—" : fHora(r.inicio).slice(0, 5)} – ${fin ? fHora(r.fin).slice(0, 5) : "…"}</td><td>${fin ? `<b>${r.correctas}/20</b>${r.puntaje != null && +r.puntaje !== r.correctas ? `<div class="small muted" title="Puntaje exacto con puntos parciales">pts ${fmtPts(+r.puntaje)}</div>` : "<br>"}${r.aprobado ? `<span class="tag tag-ok">Aprobado</span>` : `<span class="tag tag-bad">Desaprob.</span>`}<div class="small ${r.firmado ? "" : "muted"}">${r.firmado ? "✔ Firmado" : "Sin firma"}</div>` : ""}</td><td><span class="sal s${Math.min(3, sal)}" title="Veces que salió de la pantalla del examen">${sal}/3</span></td>
           <td class="acts">${v.curso ? `<button class="tmp" data-a="t5" data-id="${r.id}" title="Darle 5 minutos más">+5′</button><button class="tmp" data-a="t10" data-id="${r.id}" title="Darle 10 minutos más">+10′</button>` : ""}${(v.curso || v.vencido) && !r.pendiente ? `<button class="fin1" data-a="fin1" data-id="${r.id}" title="Cerrar el examen solo a esta persona: se envía con lo que marcó">⏹ Cerrar</button>` : ""}${fin || v.vencido ? `<button class="${v.bloq ? "unl" : ""}" data-a="unl" data-id="${r.id}" title="Desbloquear: reabrir el mismo examen con sus respuestas">${v.bloq ? "🔓 Desbloquear" : "🔓"}</button>` : ""}${fin ? `<button data-a="pdf" data-id="${r.id}" title="Descargar PDF">⬇ PDF</button><button data-a="ver" data-id="${r.id}" title="Ver respuestas">👁</button>` : ""}${fin ? `<button data-a="reini" data-id="${r.id}" title="Recuperación: el mismo examen otra vez, en blanco y con el tiempo que usted elija">↺ Recuperación</button>` : ""}<button data-a="del" data-id="${r.id}" title="Eliminar">🗑</button></td></tr>`;
       }).join("") : `<tr><td colspan="10" class="muted center" style="padding:20px">Aún nadie ha ingresado. Cuando escaneen el QR aparecerán aquí en vivo.</td></tr>`);
     $$("[data-a]", tb).forEach(b => b.onclick = () => accion(b.dataset.a, b.dataset.id, l.find(x => x.id === b.dataset.id)));
@@ -144,16 +144,16 @@
   async function verExamen(id) {
     const d = datosPDF(await A("ind_admin_detalle", { p_id: id }));
     const s = sheet(`<div class="row"><div class="grow"><h2 style="font-size:24px">${esc(d.nombres)}</h2><div class="muted small">DNI ${esc(d.dni)} · ${esc(d.empresa)}${d.cargo ? " · " + esc(d.cargo) : ""} · ${fCorta(d.fecha)} · Versión ${VER[d.version]}</div></div><button class="btn btn-dark" data-pdf>⬇ PDF</button><button class="btn btn-line" data-x>✕</button></div>
-      <div class="kpis" style="margin-top:12px"><div class="kpi ${d.aprobado ? "g" : "r"}"><small>Resultado</small><b>${d.aprobado ? "APROBADO" : "DESAPROB."}</b></div><div class="kpi"><small>Nota</small><b>${d.correctas}/20</b></div><div class="kpi"><small>Duración</small><b>${Math.round((new Date(d.fin) - new Date(d.inicio)) / 60000)} min</b></div><div class="kpi"><small>Salidas</small><b>${d.salidas}</b></div><div class="kpi"><small>Envío</small><b style="font-size:18px">${({ manual: "Manual", tiempo: "Por tiempo", salidas: "Por salidas", cerrado: "Al cerrar", evaluador: "Evaluador" })[d.motivo] || "—"}</b></div></div>
+      <div class="kpis" style="margin-top:12px"><div class="kpi ${d.aprobado ? "g" : "r"}"><small>Resultado</small><b>${d.aprobado ? "APROBADO" : "DESAPROB."}</b></div><div class="kpi"><small>Nota</small><b>${d.correctas}/20</b>${d.puntaje != null && +d.puntaje !== d.correctas ? `<small>puntaje ${fmtPts(+d.puntaje)}</small>` : ""}</div><div class="kpi"><small>Duración</small><b>${Math.round((new Date(d.fin) - new Date(d.inicio)) / 60000)} min</b></div><div class="kpi"><small>Salidas</small><b>${d.salidas}</b></div><div class="kpi"><small>Envío</small><b style="font-size:18px">${({ manual: "Manual", tiempo: "Por tiempo", salidas: "Por salidas", cerrado: "Al cerrar", evaluador: "Evaluador" })[d.motivo] || "—"}</b></div></div>
       ${d.firma ? `<div class="card small">Firma: <img src="${d.firma}" style="height:54px;vertical-align:middle"> · ${fCorta(d.firmado)} ${fHora(d.firmado)}</div>` : ""}
-      ${d.preg.map((q, i) => `<div class="qprev"><b>${i + 1}. ${esc(q.t)}</b> <span class="tag ${q.bien ? "tag-ok" : "tag-bad"}">${q.bien ? "Correcta" : q.sel.length ? "Incorrecta" : "Sin responder"}</span><ol type="a">${q.o.map((o, k) => `<li class="${q.ok.includes(k) ? "c" : q.sel.includes(k) ? "x" : ""}">${esc(o)}${q.sel.includes(k) ? " ← marcó" : ""}</li>`).join("")}</ol></div>`).join("")}`);
+      ${d.preg.map((q, i) => `<div class="qprev"><b>${i + 1}. ${esc(q.t)}</b> <span class="tag ${q.bien ? "tag-ok" : q.pts > 0 ? "tag-mid" : "tag-bad"}">${q.bien ? "Correcta" : q.pts > 0 ? `Parcial ${fmtPts(q.pts)} pto` : q.sel.length ? "Incorrecta" : "Sin responder"}</span><ol type="a">${q.o.map((o, k) => `<li class="${q.ok.includes(k) ? "c" : q.sel.includes(k) ? "x" : ""}">${esc(o)}${q.sel.includes(k) ? " ← marcó" : ""}</li>`).join("")}</ol></div>`).join("")}`);
     $("[data-pdf]", s).onclick = () => descargar([id], `Examen_${d.nombres.replace(/\s+/g, "_")}_${d.fecha}.pdf`);
   }
 
   $("#bExcel").onclick = async () => {
     await cargarJS("lib/xlsx.full.min.js");
-    const rows = ROWS.map((r, i) => ({ "N°": i + 1, "FECHA": fCorta(r.fecha), "APELLIDOS Y NOMBRES": r.nombres, "DNI": r.dni, "EMPRESA": r.empresa, "CARGO": r.cargo || "", "VERSIÓN": VER[r.version], "INICIO": fHora(r.inicio), "FIN": r.fin ? fHora(r.fin) : "", "ESTADO": r.estado, "NOTA (/20)": r.correctas ?? "", "RESULTADO": r.estado === "finalizado" ? (r.aprobado ? "APROBADO" : "DESAPROBADO") : "", "SALIDAS": r.salidas ?? "", "FIRMADO": r.firmado ? "SÍ" : "NO", "CÓDIGO CONSTANCIA": r.codigo || "", "INTENTO": r.intento }));
-    const ws = XLSX.utils.json_to_sheet(rows); ws["!cols"] = [{ wch: 5 }, { wch: 11 }, { wch: 36 }, { wch: 11 }, { wch: 30 }, { wch: 20 }, { wch: 8 }, { wch: 9 }, { wch: 9 }, { wch: 11 }, { wch: 10 }, { wch: 13 }, { wch: 8 }, { wch: 8 }, { wch: 14 }, { wch: 8 }];
+    const rows = ROWS.map((r, i) => ({ "N°": i + 1, "FECHA": fCorta(r.fecha), "APELLIDOS Y NOMBRES": r.nombres, "DNI": r.dni, "EMPRESA": r.empresa, "CARGO": r.cargo || "", "VERSIÓN": VER[r.version], "INICIO": fHora(r.inicio), "FIN": r.fin ? fHora(r.fin) : "", "ESTADO": r.estado, "PUNTAJE": r.puntaje != null ? +r.puntaje : (r.correctas ?? ""), "NOTA (/20)": r.correctas ?? "", "RESULTADO": r.estado === "finalizado" ? (r.aprobado ? "APROBADO" : "DESAPROBADO") : "", "SALIDAS": r.salidas ?? "", "FIRMADO": r.firmado ? "SÍ" : "NO", "CÓDIGO CONSTANCIA": r.codigo || "", "INTENTO": r.intento }));
+    const ws = XLSX.utils.json_to_sheet(rows); ws["!cols"] = [{ wch: 5 }, { wch: 11 }, { wch: 36 }, { wch: 11 }, { wch: 30 }, { wch: 20 }, { wch: 8 }, { wch: 9 }, { wch: 9 }, { wch: 11 }, { wch: 9 }, { wch: 10 }, { wch: 13 }, { wch: 8 }, { wch: 8 }, { wch: 14 }, { wch: 8 }];
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "RESULTADOS"); XLSX.writeFile(wb, `Resultados_Induccion_${EACT.fecha}.xlsx`);
   };
   $("#bEstado").onclick = async () => { const nv = EACT.estado === "abierto" ? "cerrar" : "abrir"; const enCurso = (ROWS || []).filter(r => r.estado === "en_curso" && !r.pendiente && r.qn === 20).length;
@@ -192,8 +192,8 @@
     const vs = Array.from({ length: CFG.versiones }, (_, v) => armarVersion(EACT.id, EACT.banco, v));
     const s = sheet(`<div class="row"><div class="grow"><h2 style="font-size:22px">Versiones del ${fCorta(EACT.fecha)}</h2><div class="muted small">10 versiones de 20 preguntas · el orden de alternativas también cambia en cada una</div></div><button class="btn btn-line" data-x>✕</button></div>
       <div class="row wrapr" style="margin:12px 0">${vs.map((_, v) => `<button class="btn btn-line" data-v="${v}">Versión ${VER[v]}</button>`).join("")}</div><div id="vOut"></div>`);
-    const pint = async v => { await clave(); $$("[data-v]", s).forEach(b => b.classList.toggle("btn-dark", +b.dataset.v === v));
-      $("#vOut", s).innerHTML = vs[v].map((q, i) => { const ok = desdeMascara(CLAVE[q.id], q.perm); return `<div class="qprev"><b>${i + 1}. ${esc(q.t)}</b> <span class="tag tag-n">${esc(CAT[q.c])}</span><ol type="a">${q.o.map((o, k) => `<li class="${ok.includes(k) ? "c" : ""}">${esc(o)}</li>`).join("")}</ol></div>`; }).join(""); };
+    const pint = async v => { const CL = await clave(EACT.banco), CT = BANCOS[EACT.banco].cat; $$("[data-v]", s).forEach(b => b.classList.toggle("btn-dark", +b.dataset.v === v));
+      $("#vOut", s).innerHTML = vs[v].map((q, i) => { const ok = desdeMascara(CL[q.id], q.perm); return `<div class="qprev"><b>${i + 1}. ${esc(q.t)}</b> <span class="tag tag-n">${esc(CT[q.c])}</span><ol type="a">${q.o.map((o, k) => `<li class="${ok.includes(k) ? "c" : ""}">${esc(o)}</li>`).join("")}</ol></div>`; }).join(""); };
     $$("[data-v]", s).forEach(b => b.onclick = () => pint(+b.dataset.v)); pint(0);
   };
 
@@ -208,12 +208,12 @@
   }
 
   /* ---------- banco ---------- */
-  async function clave() { if (!CLAVE) CLAVE = await A("ind_admin_clave", { p_banco: "v1" }); return CLAVE; }
+  async function clave(b = B.v) { if (!CLAVES[b]) CLAVES[b] = await A("ind_admin_clave", { p_banco: b }); return CLAVES[b]; }
   $("#bc").innerHTML += Object.entries(CAT).map(([k, v]) => `<option value="${k}">${v} (${B.q.filter(q => q.c === k).length})</option>`).join("");
   $("#bq").oninput = $("#bc").onchange = () => pintarBanco();
   async function pintarBanco() {
     $("#bInfo").textContent = `${B.q.length} preguntas sobre la Inducción Específica · ${B.q.filter(q => q.m).length} de respuesta múltiple · clave guardada en el servidor`;
-    try { await clave(); } catch (e) { return toast(e.message, "err"); }
+    let CLAVE; try { CLAVE = await clave(); } catch (e) { return toast(e.message, "err"); }
     const q = norm($("#bq").value), c = $("#bc").value;
     $("#listaB").innerHTML = B.q.filter(x => (!c || x.c === c) && (!q || norm(x.t + " " + x.o.join(" ")).includes(q))).map(x => {
       const k = CLAVE[x.id]; return `<div class="qprev"><b>${esc(x.id)} · ${esc(x.t)}</b> <span class="tag tag-n">${esc(CAT[x.c])}</span>${x.m ? ` <span class="tag tag-mid">Múltiple</span>` : ""}<ol type="a">${x.o.map((o, i) => `<li class="${(k >> i) & 1 ? "c" : ""}">${esc(o)}</li>`).join("")}</ol></div>`;

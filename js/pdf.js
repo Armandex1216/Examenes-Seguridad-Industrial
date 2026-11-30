@@ -14,7 +14,9 @@ function datosPDF(det) {
   const r = det.r, e = det.examen;
   const preg = armarVersion(e.id, e.banco, r.version, r.qids).map((q, i) => {
     const k = det.clave ? det.clave[i] : null, resp = r.resp ? r.resp[i] : 0;
-    return { ...q, sel: desdeMascara(resp || 0, q.perm), ok: k == null ? [] : desdeMascara(k, q.perm), bien: k != null && (resp || 0) === k };
+    const parcial = r.puntaje != null;   // exámenes calificados con puntaje parcial (desde v2 de calificación)
+    const pts = k == null ? 0 : parcial ? credito(k, q.o.length, resp || 0) : ((resp || 0) === k ? 1 : 0);
+    return { ...q, sel: desdeMascara(resp || 0, q.perm), ok: k == null ? [] : desdeMascara(k, q.perm), bien: k != null && (resp || 0) === k, pts };
   });
   return { ...r, fecha: e.fecha, examen_codigo: e.codigo, preg };
 }
@@ -83,6 +85,7 @@ function dibujarExamen(doc, d, logo) {
     });
     doc.setFont("helvetica", "bold"); doc.setFontSize(6.6);
     if (q.bien) { doc.setTextColor(25, 125, 65); doc.text("CORRECTA (1 pto)", x + CW, cy, { align: "right" }); }
+    else if (q.pts > 0) { doc.setTextColor(190, 120, 0); doc.text(`PARCIAL (${fmtPts(q.pts)} pto)`, x + CW, cy, { align: "right" }); }
     else { doc.setTextColor(176, 42, 42); doc.text(q.sel.length ? "INCORRECTA (0 ptos)" : "SIN RESPONDER (0 ptos)", x + CW, cy, { align: "right" }); }
     doc.setTextColor(20); cy += 4.4;
   });
@@ -94,9 +97,9 @@ function dibujarExamen(doc, d, logo) {
   doc.setFillColor(d.aprobado ? 229 : 251, d.aprobado ? 244 : 233, d.aprobado ? 234 : 231); doc.setDrawColor(d.aprobado ? 30 : 176, d.aprobado ? 130 : 42, d.aprobado ? 70 : 42);
   doc.setLineWidth(0.5); doc.rect(X1, z, 174, 12, "FD");
   doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(d.aprobado ? 30 : 176, d.aprobado ? 130 : 42, d.aprobado ? 70 : 42);
-  doc.text(`${d.aprobado ? "APROBADO" : "DESAPROBADO"}  ·  ${d.correctas} de 20 correctas  ·  Nota ${d.correctas}/20`, X1 + 87, z + 7.8, { align: "center" });
+  doc.text(`${d.aprobado ? "APROBADO" : "DESAPROBADO"}  ·  ${d.puntaje != null ? `Puntaje ${fmtPts(+d.puntaje)}` : `${d.correctas} de 20 correctas`}  ·  Nota ${d.correctas}/20`, X1 + 87, z + 7.8, { align: "center" });
   z += 17; doc.setTextColor(40); doc.setFont("helvetica", "normal"); doc.setFontSize(7.4);
-  const decl = doc.splitTextToSize(latin(`Declaro que rendí personalmente esta evaluación de Inducción Específica, sin ayuda de terceros ni material de consulta, en un tiempo máximo de ${(d.duracion || CFG.minutos) + (d.extra_min || 0)} minutos, y que los datos consignados son correctos. Nota mínima aprobatoria: 15 de 20. Evaluación registrada electrónicamente con fecha y hora del servidor (inicio ${fHora(d.inicio)}, fin ${fHora(d.fin)}). Salidas de la página registradas: ${d.salidas || 0}. Envío: ${d.motivo === "tiempo" ? "por término del tiempo" : d.motivo === "salidas" ? "automático por salidas de la página" : d.motivo === "cerrado" || d.motivo === "evaluador" ? "cerrado por el evaluador" : "manual"}.`), 174);
+  const decl = doc.splitTextToSize(latin(`Declaro que rendí personalmente esta evaluación de Inducción Específica, sin ayuda de terceros ni material de consulta, en un tiempo máximo de ${(d.duracion || CFG.minutos) + (d.extra_min || 0)} minutos, y que los datos consignados son correctos. Nota mínima aprobatoria: 15 de 20.${d.puntaje != null ? " En las preguntas de varias alternativas se otorga puntaje parcial; la nota es el puntaje redondeado." : ""} Evaluación registrada electrónicamente con fecha y hora del servidor (inicio ${fHora(d.inicio)}, fin ${fHora(d.fin)}). Salidas de la página registradas: ${d.salidas || 0}. Envío: ${d.motivo === "tiempo" ? "por término del tiempo" : d.motivo === "salidas" ? "automático por salidas de la página" : d.motivo === "cerrado" || d.motivo === "evaluador" ? "cerrado por el evaluador" : "manual"}.`), 174);
   doc.text(decl, X1, z); z += decl.length * 3.2 + 6;
   if (d.firma) { try { doc.addImage(d.firma, d.firma.startsWith("data:image/jpeg") ? "JPEG" : "PNG", X1 + 8, z, 56, 19); } catch (e) {} }
   doc.setDrawColor(40); doc.setLineWidth(0.3); doc.line(X1, z + 21, X1 + 72, z + 21);
