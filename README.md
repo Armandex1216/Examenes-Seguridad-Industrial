@@ -8,7 +8,6 @@ Examen por QR que reemplaza la entrevista de ingreso: **20 preguntas para marcar
 3. A cada uno le toca al azar una de las **10 versiones (A–J)** del día; cambian preguntas y orden de alternativas. Cada día tiene versiones nuevas.
 4. En el panel: lista del día con filtro por nombre, **PDF de cada examen** (formato del examen de CIA Minera Ares, con preguntas, respuestas, datos y firma), PDF de todos, Excel, y **búsqueda en todos los días**.
 5. **Seguimiento en vivo** (se actualiza cada 10 s): quién está rindiendo, en qué pregunta va, cuántas respondió, tiempo restante y salidas. Botones **+5′/+10′** (más tiempo), **🔓 Desbloquear** (reabre el mismo examen con sus respuestas y salidas en 0) y **↺ Recuperación** (el mismo examen que ya rindió, en blanco, con el tiempo que elija el evaluador; el intento anterior queda en el historial).
-6. **QR fijo**: un solo QR para imprimir que siempre abre el examen del día.
 
 ## Datos y almacenamiento
 - Proyecto Supabase **OPT control**, tablas `eval_examenes`, `eval_rendiciones`, `eval_clave` (no toca las tablas `diapo_`).

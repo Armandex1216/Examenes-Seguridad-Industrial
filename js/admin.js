@@ -60,8 +60,8 @@
     $("#dQR").innerHTML = `<div class="row" style="gap:18px;flex-wrap:wrap"><div style="background:#fff;padding:6px;border-radius:10px;border:1px solid var(--line)">${qrSVG(urlExamen(EACT), 150)}</div>
       <div class="grow"><b style="font-size:16px">QR del examen de este día</b><div class="small muted" style="margin:4px 0 10px">Los trabajadores lo escanean y entran directo al examen del ${fCorta(EACT.fecha)}. Solo funciona ese día.${EACT.fecha !== hoyLima() ? " <b>Hoy no está activo.</b>" : ""}</div>
       <div class="small" style="word-break:break-all;margin-bottom:10px">${esc(urlExamen(EACT))}</div>
-      <div class="row wrapr"><button class="btn btn-gold" data-q="full">Pantalla completa</button><button class="btn btn-line" data-q="png">⬇ Descargar QR</button><button class="btn btn-line" data-q="cp">Copiar enlace</button><button class="btn btn-line" data-q="fijo" title="Un solo QR para pegar en la sala: siempre abre el examen del día">⬇ QR fijo (todos los días)</button></div></div></div>`;
-    $$("[data-q]", $("#dQR")).forEach(b => b.onclick = () => ({ full: () => mostrarQR(), png: () => descargarQR(), fijo: () => descargarQR(true), cp: () => copiar(urlExamen(EACT)) })[b.dataset.q]());
+      <div class="row wrapr"><button class="btn btn-gold" data-q="full">Pantalla completa</button><button class="btn btn-line" data-q="png">⬇ Descargar QR</button><button class="btn btn-line" data-q="cp">Copiar enlace</button></div></div></div>`;
+    $$("[data-q]", $("#dQR")).forEach(b => b.onclick = () => ({ full: () => mostrarQR(), png: () => descargarQR(), cp: () => copiar(urlExamen(EACT)) })[b.dataset.q]());
     await cargarRend();
     let vuelta = 0;   // cada 10 s si alguien está rindiendo; si no, cada 60 s (ahorra datos del plan gratuito)
     refT = setInterval(() => { vuelta++; const vivos = ROWS.some(r => r.estado === "en_curso");
@@ -176,19 +176,19 @@
     if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(ok).catch(() => prompt("Copie el enlace:", t));
     prompt("Copie el enlace:", t);
   }
-  async function descargarQR(fijo) {
-    const url = fijo ? baseURL() : urlExamen(EACT);
+  async function descargarQR() {
+    const url = urlExamen(EACT);
     const W = 1240, H = 1754, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
     x.fillStyle = "#1a1917"; x.fillRect(0, 0, W, H);
     const logo = new Image(); logo.src = "assets/img/logo-hochschild-blanco.png"; await logo.decode().catch(() => {});
     if (logo.width) x.drawImage(logo, (W - 300) / 2, 70, 300, 300 * logo.height / logo.width);
     x.textAlign = "center"; x.fillStyle = "#fff"; x.font = "bold 76px Arial"; x.fillText("EVALUACIÓN DE", W / 2, 350); x.fillStyle = "#c39531"; x.fillText("INDUCCIÓN ESPECÍFICA", W / 2, 440);
-    x.fillStyle = "#d8d2c4"; x.font = "36px Arial"; x.fillText(fijo ? "Abre siempre el examen del día" : `${fFecha(EACT.fecha)} · ${EACT.codigo}`, W / 2, 510);
+    x.fillStyle = "#d8d2c4"; x.font = "36px Arial"; x.fillText(`${fFecha(EACT.fecha)} · ${EACT.codigo}`, W / 2, 510);
     const q = new Image(); q.src = qrPNG(url, 860); await q.decode(); x.drawImage(q, (W - 860) / 2, 570, 860, 860);
     x.fillStyle = "#fff"; x.font = "36px Arial"; x.fillText("Escanee con la cámara de su celular", W / 2, 1510);
     x.fillStyle = "#c39531"; x.fillText("20 preguntas · 45 minutos · aprueba con 15", W / 2, 1570);
     x.fillStyle = "#8d8a83"; x.font = "28px Arial"; x.fillText(url.replace(/^https?:\/\//, ""), W / 2, 1650);
-    const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = fijo ? "QR_Examen_FIJO.png" : `QR_Examen_${EACT.fecha}.png`; a.click();
+    const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = `QR_Examen_${EACT.fecha}.png`; a.click();
   }
   $("#bVers").onclick = () => {
     const vs = Array.from({ length: CFG.versiones }, (_, v) => armarVersion(EACT.id, EACT.banco, v));
