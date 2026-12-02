@@ -114,7 +114,7 @@
         <p class="small"><b>${recu ? "¿Cuánto tiempo tendrá?" : "¿Cuánto tiempo mínimo le deja para terminar?"}</b>${recu ? " El tiempo empieza a correr cuando la persona ingresa." : " (si aún le quedaba más, lo conserva)"}</p>
         <div class="minsel">${ops.map(n => `<button class="btn ${n === def ? "btn-gold" : "btn-line"}" data-m="${n}">${n} min</button>`).join("")}</div>
         <div class="row" style="justify-content:center;gap:8px;align-items:center"><span class="small muted">Otro:</span><input id="mOtro" class="inp" type="number" min="5" max="120" placeholder="min" style="width:90px"><button class="btn btn-line" data-o>Usar</button></div>
-        <p class="small muted">Luego dígale que vuelva a escanear el QR (el de hoy o el QR fijo) e ingrese el mismo DNI. Le aparecerá su recuperación aunque sea otro día.</p><div class="acts"><button class="btn btn-line" data-n>Cancelar</button></div></div>`;
+        <p class="small muted">Luego dígale que vuelva a escanear el QR e ingrese el mismo DNI. Le aparecerá su recuperación aunque sea otro día.</p><div class="acts"><button class="btn btn-line" data-n>Cancelar</button></div></div>`;
       document.body.appendChild(m); $("[data-n]", m).onclick = () => { m.remove(); ok(0); };
       $$("[data-m]", m).forEach(b => b.onclick = () => { m.remove(); ok(+b.dataset.m); });
       $("[data-o]", m).onclick = () => { const v = Math.round(+$("#mOtro", m).value); if (!(v >= 5 && v <= 120)) return toast("Ingrese entre 5 y 120 minutos", "err"); m.remove(); ok(v); };
