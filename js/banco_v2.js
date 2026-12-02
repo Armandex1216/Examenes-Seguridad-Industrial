@@ -188,14 +188,14 @@ window.BANCO_V2 = {
 {
 "id": "B04",
 "c": "B",
-"t": "¿Cuáles de los siguientes trabajos requieren PETAR según los estándares de trabajo de alto riesgo? (Marque todas las correctas)",
+"t": "¿Cuál de estos trabajos requiere PETAR?",
 "o": [
-"Trabajos en caliente",
-"Trabajos en espacios confinados",
-"Bloqueo y etiquetado de fuentes de energía",
-"Inspección visual mensual de extintores"
+"Trabajo en caliente (soldadura, oxicorte)",
+"Inspección visual mensual de extintores",
+"Llenar el registro de asistencia",
+"Limpiar la oficina"
 ],
-"m": 1
+"m": 0
 },
 {
 "id": "B05",
@@ -620,15 +620,14 @@ window.BANCO_V2 = {
 {
 "id": "F01",
 "c": "F",
-"t": "Según el estándar de EPP, ¿cuáles forman parte del EPP para trabajar en INTERIOR MINA? (Marque todas las correctas)",
+"t": "¿Cuál de estos equipos es parte del EPP para trabajar en INTERIOR MINA?",
 "o": [
-"Lentes de seguridad",
-"Respirador de media cara con filtros específicos",
-"Detector de gases",
 "Autorrescatador y correa",
-"Zapatos de seguridad en lugar de botas de seguridad"
+"Zapatos de vestir",
+"Gorra de tela",
+"Sandalias"
 ],
-"m": 1
+"m": 0
 },
 {
 "id": "F02",
@@ -753,14 +752,14 @@ window.BANCO_V2 = {
 {
 "id": "G08",
 "c": "G",
-"t": "¿Cuáles de las siguientes son Reglas de Oro de Hochschild? (Marque todas las correctas)",
+"t": "¿Cuál de estas es una Regla de Oro de Hochschild?",
 "o": [
-"Espacios confinados",
 "Trabajo en altura",
-"Materiales peligrosos",
+"Puntualidad en el comedor",
+"Uniforme siempre planchado",
 "Orden y limpieza (5S)"
 ],
-"m": 1
+"m": 0
 },
 {
 "id": "H01",
@@ -945,26 +944,26 @@ window.BANCO_V2 = {
 {
 "id": "I08",
 "c": "I",
-"t": "¿Qué información debes dar a Z1 al reportar una emergencia? (Marque todas las correctas)",
+"t": "Al reportar una emergencia a Z1, ¿qué es lo primero que debe indicar?",
 "o": [
-"Ubicación exacta: zona, nivel y labor",
-"Tipo de daño: persona, equipo o medio ambiente",
-"Número de personas accidentadas y su estado de salud",
-"El código del PETS de la tarea que se realizaba"
+"La ubicación exacta: zona, nivel y labor",
+"El código del PETS de la tarea",
+"El nombre de su supervisor anterior",
+"La hora de su almuerzo"
 ],
-"m": 1
+"m": 0
 },
 {
 "id": "J01",
 "c": "J",
-"t": "Todo colaborador tiene derecho a negarse a trabajar si: (Marque todas las correctas)",
+"t": "Todo colaborador tiene derecho a negarse a trabajar si:",
 "o": [
-"Las condiciones de trabajo no son las apropiadas",
 "No está capacitado ni autorizado para la tarea",
-"No cuenta con IPERC, PETAR, estándar o PETS",
-"La tarea es físicamente cansada"
+"La tarea es físicamente cansada",
+"Hace frío",
+"No le agrada su compañero"
 ],
-"m": 1
+"m": 0
 },
 {
 "id": "J02",
@@ -1041,15 +1040,14 @@ window.BANCO_V2 = {
 {
 "id": "K02",
 "c": "K",
-"t": "¿Cuáles son atributos culturales de Hochschild? (Marque todas las correctas)",
+"t": "¿Cuál de estos es un atributo cultural de Hochschild?",
 "o": [
-"Innovamos",
-"Inspiramos y promovemos el talento",
-"Somos responsables siempre",
 "Buscamos siempre la eficiencia",
-"Producimos al menor costo"
+"Producimos al menor costo",
+"Trabajamos cada uno por su lado",
+"Evitamos los cambios"
 ],
-"m": 1
+"m": 0
 },
 {
 "id": "K03",
@@ -1114,14 +1112,14 @@ window.BANCO_V2 = {
 {
 "id": "K08",
 "c": "K",
-"t": "¿Cuáles son reglas internas de Pallancata – Selene? (Marque todas las correctas)",
+"t": "¿Cuál de estas es una regla interna de Pallancata – Selene?",
 "o": [
 "Usar el pasamanos al transitar por escaleras del campamento",
-"Detenerse en un lugar para hacer o contestar una llamada",
-"No usar capucha cuando se trae puesto el mameluco o chaleco",
-"Llevar el celular en el bolsillo del chaleco para responder rápido"
+"Llevar el celular en el bolsillo del chaleco para responder rápido",
+"Usar capucha con el mameluco",
+"Contestar llamadas mientras camina por las escaleras"
 ],
-"m": 1
+"m": 0
 },
 {
 "id": "K09",

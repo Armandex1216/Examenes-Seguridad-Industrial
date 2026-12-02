@@ -34,10 +34,10 @@
       <input id="fEmp" class="inp" placeholder="Ej. CIA MINERA ARES / nombre de la contratista" autocapitalize="characters" required>
       <div class="small muted" style="margin-top:8px">Fecha: <b id="fFecha" style="color:var(--ink)"></b></div>
       <ul class="rules" style="margin-top:16px">
-        <li><span class="ic">20</span><div><b>20 preguntas para marcar.</b> Algunas dicen <b>«Marque todas las correctas»</b>: ahí puede haber más de una respuesta y debe marcarlas todas.</div></li>
+        <li><span class="ic">20</span><div><b>20 preguntas</b> con <b>una sola respuesta correcta</b> cada una. Toque la alternativa que crea correcta.</div></li>
         <li><span class="ic">45'</span><div><b>45 minutos</b> desde que presiona «Iniciar». Al llegar a cero, el examen se envía solo.</div></li>
         <li><span class="ic">↔</span><div>Puede <b>saltar preguntas y volver</b> después. Marque con ⚑ las que quiera revisar.</div></li>
-        <li><span class="ic">!</span><div><b>No salga de esta página.</b> Cambiar de app o pestaña queda registrado; a la <b>3.ª salida</b> el examen se envía solo.</div></li>
+        <li><span class="ic">!</span><div><b>No salga de esta página.</b> Cambiar de app o pestaña queda registrado; a la <b>3.ª salida</b> el examen se envía solo. Si la pantalla se apaga sola mientras piensa, <b>no cuenta</b>.</div></li>
         <li><span class="ic">15</span><div>Aprueba con <b>15 de 20</b>. Al final verá su nota y firmará su examen.</div></li>
       </ul>
       <label class="chk"><input type="checkbox" id="acepto"> <span>Declaro que mis datos son correctos y que rendiré el examen de forma personal, sin ayuda ni material de consulta.</span></label>
@@ -107,10 +107,10 @@
 
 <div class="foot noprint" id="pie">Seguridad Industrial · U.M. Pallancata – Selene<br><a href="admin" class="adm-link">🔒 Acceso Seguridad Industrial</a></div>
 
-<script src="lib/qrcode.js"></script>
 <script src="js/banco_v1.js"></script>
 <script src="js/banco_v2.js"></script>
 <script src="js/core.js"></script>
 <script src="js/examen.js"></script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));</script>
 </body>
 </html>

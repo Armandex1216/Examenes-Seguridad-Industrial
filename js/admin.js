@@ -63,7 +63,9 @@
       <div class="row wrapr"><button class="btn btn-gold" data-q="full">Pantalla completa</button><button class="btn btn-line" data-q="png">⬇ Descargar QR</button><button class="btn btn-line" data-q="cp">Copiar enlace</button><button class="btn btn-line" data-q="fijo" title="Un solo QR para pegar en la sala: siempre abre el examen del día">⬇ QR fijo (todos los días)</button></div></div></div>`;
     $$("[data-q]", $("#dQR")).forEach(b => b.onclick = () => ({ full: () => mostrarQR(), png: () => descargarQR(), fijo: () => descargarQR(true), cp: () => copiar(urlExamen(EACT)) })[b.dataset.q]());
     await cargarRend();
-    refT = setInterval(() => { if ($("#autoRef").checked && !document.hidden) cargarRend(true); }, 10000);
+    let vuelta = 0;   // cada 10 s si alguien está rindiendo; si no, cada 60 s (ahorra datos del plan gratuito)
+    refT = setInterval(() => { vuelta++; const vivos = ROWS.some(r => r.estado === "en_curso");
+      if ($("#autoRef").checked && !document.hidden && (vivos || vuelta % 6 === 0)) cargarRend(true); }, 10000);
     if (qr) mostrarQR();
   }
   async function cargarRend(silencio) {

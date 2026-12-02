@@ -25,6 +25,15 @@
   $("#chipFecha").textContent = new Date().toLocaleDateString("es-PE", { weekday: "long", day: "2-digit", month: "short", timeZone: "America/Lima" });
   (async function cargar() {
     const box = $("#cardEx");
+    // ¿quedó un examen a medias en este celular? (se recargó la página, se fue la señal, se cerró el navegador)
+    const ses = sesionPendiente();
+    if (ses) {
+      box.innerHTML = `<div class="center" style="padding:6px"><div style="font-size:34px">📝</div><h3 style="font-size:20px;margin:4px 0">Tiene un examen en curso</h3>
+        <p class="muted small">${esc(ses.r.nombres || "")} · DNI ${esc(ses.dni)}<br>Sus respuestas están guardadas en este celular.</p>
+        <button class="btn btn-gold btn-block" id="bCont" style="margin-top:10px">▶ Continuar mi examen</button></div>`;
+      $("#bCont").onclick = () => reanudarSesion(ses, $("#bCont"));
+      return;
+    }
     try {
       EXA = await rpc("ind_examen", { p_codigo: qs.get("e") || null });
       if (!EXA && qs.get("e")) EXA = await rpc("ind_examen", { p_codigo: null });
@@ -66,7 +75,12 @@
         const v = Math.floor(Math.random() * CFG.versiones);
         d = await rpc("ind_iniciar", { p_examen: EXA.id, p_dni: dni, p_nombres: $("#fNom").value, p_empresa: $("#fEmp").value, p_cargo: $("#fCar").value, p_version: v, p_qids: qidsVersion(EXA.id, EXA.banco, v) });
       }
-      try { localStorage.setItem("evi_datos", JSON.stringify({ f: EXA.fecha, n: $("#fNom").value, d: dni, e: $("#fEmp").value, c: $("#fCar").value })); } catch (e) {}
+      continuar(d);
+    } catch (er) { $("#fMsg").textContent = er.message; b.disabled = false; b.textContent = "▶ Iniciar examen"; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+  };
+
+  function continuar(d) {
+      try { if ($("#fNom").value) localStorage.setItem("evi_datos", JSON.stringify({ f: EXA.fecha, n: $("#fNom").value, d: dni, e: $("#fEmp").value, c: $("#fCar").value })); } catch (e) {}
       R = d; offset = Date.now() - new Date(d.ahora).getTime();
       if (d.estado === "finalizado") { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); return irResultado(d); }
       P = armarVersion(EXA.id, EXA.banco, d.version, d.qids);
@@ -82,13 +96,40 @@
       if (habilitado) { st.salidas = d.salidas || 0; st.d = desb; }
       else st.salidas = Math.max(st.salidas || 0, d.salidas || 0);
       const reanuda = !habilitado && prev && new Date(d.inicio).getTime() < Date.now() - offset - 15000;
-      if (reanuda) st.salidas++;
-      guardar(); empezar();
+      let fuera = 0; try { fuera = Date.now() - (+localStorage.getItem("evi_cierre") || Date.now()); localStorage.removeItem("evi_cierre"); } catch (e) {}
+      const salioLargo = reanuda && fuera > 20000;
+      if (salioLargo) st.salidas++;
+      guardar(); guardarSesion(); empezar();
       if (habilitado) alerta("✅", "Examen habilitado", `El evaluador habilitó su examen. Continúe donde se quedó; sus respuestas se conservaron.`);
       else if (!prev && d.intento > 1) alerta("📝", "Examen de recuperación", `Es el <b>mismo examen</b> que rindió el ${fFecha(EXA.fecha)}, con las respuestas en blanco. Tiene <b>${d.duracion || CFG.minutos} minutos</b>. Lea con calma cada pregunta.`);
-      else if (reanuda) { reportar(true); if (st.salidas >= CFG.maxSalidas) return enviar("salidas"); alerta("🔄", "Examen reanudado", `Su tiempo siguió corriendo desde las ${fHora(d.inicio).slice(0, 5)}. Salidas registradas: <b>${st.salidas} de ${CFG.maxSalidas}</b>.`); }
-    } catch (er) { $("#fMsg").textContent = er.message; b.disabled = false; b.textContent = "▶ Iniciar examen"; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
-  };
+      else if (reanuda) { reportar(true); if (st.salidas >= CFG.maxSalidas) return enviar("salidas");
+        if (salioLargo) alerta("⚠️", "Salió del examen", `Cerró o salió de la página por ${Math.round(fuera / 1000)} segundos. Se registró una salida (<b>${st.salidas} de ${CFG.maxSalidas}</b>).`, true);
+        else toast(`Examen reanudado. Sus respuestas se conservaron.`, "ok"); }
+  }
+  /* sesión guardada en el celular: permite reabrir el examen aunque se vaya la señal o se recargue la página */
+  function guardarSesion() { try { localStorage.setItem("evi_sesion", JSON.stringify({ exa: EXA, r: { ...R, borrador: null }, dni, off: offset })); } catch (e) {} }
+  function borrarSesion() { try { localStorage.removeItem("evi_sesion"); } catch (e) {} }
+  function sesionPendiente() {
+    try {
+      const x = JSON.parse(localStorage.getItem("evi_sesion") || "null"); if (!x || !x.r || x.r.estado !== "en_curso") return null;
+      const fin = new Date(x.r.inicio).getTime() + ((x.r.duracion || CFG.minutos) + (x.r.extra_min || 0) + 15) * 60000;
+      return Date.now() - (x.off || 0) < fin ? x : (borrarSesion(), null);
+    } catch (e) { return null; }
+  }
+  async function reanudarSesion(x, btn) {
+    if (btn) { btn.disabled = true; btn.innerHTML = `<span class="spin"></span>`; }
+    try { await document.documentElement.requestFullscreen?.({ navigationUI: "hide" }); } catch (e) {}
+    EXA = x.exa; dni = x.dni;
+    try {
+      const d = await rpc("ind_iniciar", { p_examen: EXA.id, p_dni: dni, p_nombres: "", p_empresa: "", p_cargo: "", p_version: 0, p_qids: [] });
+      continuar(d);
+    } catch (er) {
+      if (er.code) { borrarSesion(); toast(er.message, "err"); if (btn) location.reload(); return; }
+      // sin señal: se continúa con lo guardado en el celular y se sincroniza cuando vuelva la conexión
+      const d = { ...x.r, ahora: new Date(Date.now() - (x.off || 0)).toISOString() };
+      continuar(d); toast("Sin señal: continúa con lo guardado en su celular. Se enviará cuando vuelva la conexión.", "err");
+    }
+  }
 
   /* ---------- examen ---------- */
   function empezar() {
@@ -97,7 +138,7 @@
     $("#xInfo").textContent = `DNI ${R.dni} · Versión ${VER[R.version]}`;
     $("#wm").innerHTML = Array(40).fill(`${esc(R.nombres)} · ${esc(R.dni)} · ${fCorta(EXA.fecha)} &nbsp;&nbsp;&nbsp; `.repeat(6)).join("<br>");
     history.pushState({ ex: 1 }, ""); history.pushState({ ex: 1 }, "");
-    pintar(); tick = setInterval(reloj, 500); reloj();
+    pintar(); tick = setInterval(reloj, 500); reloj(); pantallaEncendida();
     clearInterval(latido); latido = setInterval(() => reportar(true), 20000); reportar(true);
   }
   const restante = () => ((R.duracion || CFG.minutos) + (R.extra_min || 0)) * 60000 - (Date.now() - offset - new Date(R.inicio).getTime());
@@ -170,24 +211,32 @@
     m.innerHTML = `<div class="box"><span class="spin" style="width:44px;height:44px;border-width:5px"></span><h3>${motivo === "tiempo" ? "Se acabó el tiempo" : motivo === "salidas" ? "Examen enviado por salidas" : "Enviando examen…"}</h3><p class="muted">Calificando, no cierre la página.</p></div>`;
     document.body.appendChild(m);
     const resp = P.map((q, i) => mascara(st.r[i], q.perm));
-    for (let k = 0; k < 6; k++) {
+    soltarPantalla();
+    for (let k = 1; ; k++) {
       try {
         const r = await rpc("ind_enviar", { p_id: R.id, p_dni: dni, p_resp: resp, p_salidas: st.salidas, p_motivo: motivo });
-        m.remove(); try { localStorage.removeItem(KEY()); } catch (e) {}
+        m.remove(); try { localStorage.removeItem(KEY()); } catch (e) {} borrarSesion();
         if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
         return irResultado(r);
       } catch (er) {
-        if (er.code === "YA_FINALIZADO") { m.remove(); return irResultado(await rpc("ind_iniciar", { p_examen: EXA.id, p_dni: dni, p_nombres: R.nombres, p_empresa: R.empresa, p_cargo: R.cargo || "", p_version: 0, p_qids: [] })); }
-        $("p", m).innerHTML = `Sin conexión. Reintentando… (${k + 1}/6)<br><small>Sus respuestas están guardadas en este celular.</small>`;
-        await new Promise(s => setTimeout(s, 3000));
+        if (er.code === "YA_FINALIZADO") { m.remove(); borrarSesion(); return irResultado(await rpc("ind_iniciar", { p_examen: EXA.id, p_dni: dni, p_nombres: R.nombres, p_empresa: R.empresa, p_cargo: R.cargo || "", p_version: 0, p_qids: [] })); }
+        if (er.code) { $("p", m).innerHTML = esc(er.message); return; }
+        $("p", m).innerHTML = `📶 Sin señal. Se enviará solo apenas vuelva la conexión (intento ${k}).<br><small>Sus respuestas están guardadas en este celular. No cierre esta página.</small>`;
+        await new Promise(ok => { const t = setTimeout(fin, Math.min(15000, 2000 * k)); function fin() { clearTimeout(t); removeEventListener("online", fin); ok(); } addEventListener("online", fin); });
       }
     }
-    $(".box", m).innerHTML = `<div class="big">📶</div><h3>No se pudo enviar</h3><p class="muted">Sus respuestas están guardadas. Busque señal y presione reintentar.</p><button class="btn btn-gold btn-block" id="reEnv">Reintentar envío</button>`;
-    $("#reEnv").onclick = () => { m.remove(); enviando = false; enviar(motivo); };
   }
 
   /* ---------- antiplagio ---------- */
-  let ult = 0;
+  // Cuenta como salida: cambiar de app o pestaña, ir al inicio, o abrir otra ventana encima por más de 3 s.
+  // NO cuenta: que la pantalla se apague sola por estar pensando, salir de pantalla completa, ni recargar la página.
+  let ult = 0, ultToque = Date.now(), wlOk = false, wl = null, ocultoPorPantalla = false, descargando = false;
+  ["pointerdown", "touchstart", "keydown", "scroll", "wheel"].forEach(ev => addEventListener(ev, () => ultToque = Date.now(), { passive: true, capture: true }));
+  async function pantallaEncendida() {
+    if (!activo || document.hidden) return;
+    try { if ("wakeLock" in navigator) { wl = await navigator.wakeLock.request("screen"); wlOk = true; } } catch (e) { wlOk = false; }
+  }
+  function soltarPantalla() { try { wl && wl.release(); } catch (e) {} wl = null; wlOk = false; }
   function salida() {
     if (!activo || enviando) return; const now = Date.now(); if (now - ult < 2500) return; ult = now;
     st.salidas++; guardar();
@@ -195,11 +244,29 @@
     reportar(true);
     alerta("⚠️", "Salió del examen", `Se registró una salida (<b>${st.salidas} de ${CFG.maxSalidas}</b>). Si llega a ${CFG.maxSalidas}, su examen se enviará automáticamente.`, true);
   }
-  document.addEventListener("visibilitychange", () => { if (document.hidden) salida(); });
-  window.addEventListener("blur", () => setTimeout(() => { if (!document.hasFocus()) salida(); }, 400));
-  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && activo) salida(); });
+  document.addEventListener("visibilitychange", () => {
+    if (!activo || enviando) return;
+    if (document.hidden) {
+      // si la pantalla no se mantuvo encendida y la persona llevaba 20 s sin tocar nada, se apagó sola: no se cuenta
+      // (con la pantalla bloqueada encendida casi nunca se apaga sola, por eso el margen es mayor)
+      if (descargando) return;
+      ocultoPorPantalla = Date.now() - ultToque >= (wlOk ? 25000 : 12000);
+      if (!ocultoPorPantalla) salida();
+    } else {
+      if (ocultoPorPantalla) toast("La pantalla se apagó. No cuenta como salida.", "ok");
+      ocultoPorPantalla = false; ultToque = Date.now(); pantallaEncendida(); reportar(true);
+    }
+  });
+  window.addEventListener("blur", () => setTimeout(() => { if (activo && !document.hidden && !document.hasFocus()) salida(); }, 3000));
+  document.addEventListener("fullscreenchange", () => {
+    if (!activo || document.fullscreenElement) return;
+    addEventListener("pointerdown", () => { if (activo && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {}); }, { once: true });
+  });
   window.addEventListener("popstate", () => { if (activo) { history.pushState({ ex: 1 }, ""); toast("No puede salir del examen. Use los botones de abajo.", "err"); } });
   window.addEventListener("beforeunload", e => { if (activo) { e.preventDefault(); e.returnValue = ""; } });
+  // recargar o cerrar la página: no se cuenta al instante; al volver, si estuvo fuera más de 20 s, cuenta 1 salida
+  addEventListener("pagehide", () => { if (activo && !enviando) { descargando = true; try { localStorage.setItem("evi_cierre", Date.now()); } catch (e) {} } });
+  addEventListener("pageshow", () => { descargando = false; });
   ["copy", "cut", "paste", "contextmenu", "selectstart", "dragstart"].forEach(ev => document.addEventListener(ev, e => { if (activo) e.preventDefault(); }));
   document.addEventListener("keydown", e => {
     if (!activo) return; const k = e.key.toLowerCase();
@@ -216,6 +283,7 @@
 
   /* ---------- resultado y firma ---------- */
   function irResultado(d) {
+    borrarSesion(); soltarPantalla();
     ver("resultado"); activo = false; R = { ...(R || {}), ...d };
     const pct = Math.round(d.correctas * 100 / CFG.total);
     $("#rNombre").textContent = d.nombres; $("#rSub").textContent = `${d.empresa}${d.cargo ? " · " + d.cargo : ""} · Versión ${VER[d.version]}`;
